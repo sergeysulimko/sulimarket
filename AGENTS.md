@@ -14,6 +14,11 @@ A task a corp department owns (page or store text, research, data, the look of a
 access, analytics, publication) - before the first line read the map `~/Dev/corp/standards/WHO-OWNS-WHAT.md`: owner,
 door, law. An owner exists - do not build your own on top; the order carries everything needed (CORP-661).
 
+Where work lives - before the first card, department order or batch read `~/Dev/corp/standards/WORK-CENTER.md`: the
+queue follows the executor (a department seat - Paperclip, a session - Linear); a finding is a line, not a card; a card
+older than 14 days is checked against the live source first; process changes, deletions and database writes never run
+in batches.
+
 ## Build and check
 
 - `npm run build` writes `dist/`: `sulimarket.user.js`, `ssmarket-bridge.user.js`, `extension/`, the store zip. The
