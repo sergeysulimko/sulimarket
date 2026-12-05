@@ -13,15 +13,9 @@ const LATE_CARDS_MS = 4000;
 const PAGING_PARAMS = ['page', 'layout_page_index', 'paginator_token', 'search_page_state', 'start_page_id'];
 // The address command of SuliMarket itself (see runAddressCommand); it does not make a new listing.
 const COMMAND_PARAM = 'sulimarket';
-// ?sulimarket-min=200: after the seconds, keep loading until this many cards (up to the ceiling below);
-// ?sulimarket-min=all: keep loading until the listing ends.
+// ?sulimarket-min=200: after the seconds, keep loading until this many cards (up to MAX_SCROLL_SECONDS).
 const MIN_PARAM = 'sulimarket-min';
 const MAX_MIN_CARDS = 5000;
-// ?sulimarket-limit=1800: the address command's own ceiling in seconds, up to MAX_COMMAND_SECONDS. Without it the
-// command stops at MAX_SCROLL_SECONDS, as the popup does. An agent that collects a whole listing needs more: a long
-// Wildberries search loads about 8 cards a second, and 5000 cards take over ten minutes.
-const LIMIT_PARAM = 'sulimarket-limit';
-const MAX_COMMAND_SECONDS = 3600;
 // No new card for this long while the page keeps reaching its bottom: the listing has ended.
 const END_QUIET_MS = 10000;
 const BOTTOM_RECENT_MS = 2000;
@@ -126,7 +120,7 @@ function describeCard(node) {
 
 function listingKey() {
     const params = new URLSearchParams(location.search);
-    [...PAGING_PARAMS, COMMAND_PARAM, MIN_PARAM, LIMIT_PARAM].forEach(name => params.delete(name));
+    [...PAGING_PARAMS, COMMAND_PARAM, MIN_PARAM].forEach(name => params.delete(name));
     params.sort();
     return `${location.pathname}?${params}`;
 }
@@ -1847,9 +1841,8 @@ function publish(state, result = null) {
         countOf: site.id === 'ozon' ? 'reviews' : 'ratings',
         state,
         url: location.href,
-        // How the last timed load went: seconds, min ("all" - to the end), limit (the ceiling, s), loaded, end (the
-        // listing ran out), stop - why it stopped: "time" (the seconds passed), "min" (enough cards), "end", "limit"
-        // (the ceiling), "user".
+        // How the last timed load went: seconds, min, loaded, end (the listing ran out), stop - why it stopped:
+        // "time" (the seconds passed), "min" (enough cards), "end", "limit" (MAX_SCROLL_SECONDS), "user".
         run: result ? lastRun : null,
         items: result ? result.items.map((item, index) => ({
             rank: index + 1,
@@ -1954,9 +1947,9 @@ const actions = {
         }
     },
 
-    // Scrolls for `seconds`, then, with `min`, on until `min` cards are loaded (Infinity - until the listing ends); a
-    // listing that ran out ends it early, `limit` seconds end it in any case.
-    async scrollAndSort(seconds, { min = 0, limit = MAX_SCROLL_SECONDS } = {}) {
+    // Scrolls for `seconds`, then, with `min`, on until `min` cards are loaded; a listing that ran out ends it early,
+    // MAX_SCROLL_SECONDS ends it in any case.
+    async scrollAndSort(seconds, { min = 0 } = {}) {
         if (scrollRun) {
             return;
         }
@@ -1974,7 +1967,7 @@ const actions = {
         banner.node.remove();
         ui.showFresh(0);
         const totalMs = seconds * 1000;
-        const limitMs = limit * 1000;
+        const limitMs = MAX_SCROLL_SECONDS * 1000;
         const startedAt = Date.now();
         let loaded = site.visibleCount();
         let grewAt = startedAt;
@@ -2007,11 +2000,7 @@ const actions = {
                 loaded = next;
                 grewAt = Date.now();
             }
-            if (min === Infinity) {
-                // To the end: the badge counts down the ceiling, the line says how many cards are in.
-                ui.setBusy(limitMs - elapsed, limitMs);
-                actions.showBusy('Листаю до конца выдачи', `Загружено ${counted(loaded, GOODS)}`);
-            } else if (elapsed < totalMs) {
+            if (elapsed < totalMs) {
                 const remaining = totalMs - elapsed;
                 ui.setBusy(remaining, totalMs);
                 actions.showBusy(`Догружаю товары, ещё ${formatNumber(Math.ceil(remaining / 1000))}\u00a0с`, `Загружено ${counted(loaded, GOODS)}`);
@@ -2033,8 +2022,7 @@ const actions = {
         actions.sort({
             run: {
                 seconds: Math.round((Date.now() - startedAt) / 1000),
-                min: min === Infinity ? 'all' : min || null,
-                limit,
+                min: min || null,
                 loaded: site.visibleCount(),
                 end: stop === 'end',
                 stop
@@ -2125,14 +2113,9 @@ const actions = {
         if (value === null || !/^\d*$/.test(value)) {
             return false;
         }
-        const params = new URLSearchParams(fromHash ? '' : location.search);
-        const limitValue = params.get(LIMIT_PARAM);
-        const limit = /^\d+$/.test(limitValue || '') && Number(limitValue) > 0
-            ? Math.min(MAX_COMMAND_SECONDS, Number(limitValue)) : MAX_SCROLL_SECONDS;
-        const seconds = Math.min(limit, Number(value || 0));
-        const minValue = params.get(MIN_PARAM);
-        const min = minValue === 'all' ? Infinity
-            : /^\d+$/.test(minValue || '') ? Math.min(MAX_MIN_CARDS, Number(minValue)) : 0;
+        const seconds = Math.min(MAX_SCROLL_SECONDS, Number(value || 0));
+        const minValue = fromHash ? null : new URLSearchParams(location.search).get(MIN_PARAM);
+        const min = /^\d+$/.test(minValue || '') ? Math.min(MAX_MIN_CARDS, Number(minValue)) : 0;
         publish('busy');
         const deadline = Date.now() + RESULTS_WAIT_MS;
         let signature = '';
@@ -2151,7 +2134,7 @@ const actions = {
             await listingWait;
         }
         if (seconds || min) {
-            actions.scrollAndSort(seconds, { min, limit });
+            actions.scrollAndSort(seconds, { min });
         } else {
             actions.sort({ scroll: false });
         }

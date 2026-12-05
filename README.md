@@ -6,7 +6,7 @@
   <img src="store/banner-1400x560-light.png" alt="SuliMarket - один клик, и наверху товары, которые купили тысячи" width="1400">
 </picture>
 
-[![Версия](https://img.shields.io/badge/версия-3.7.0-03080a.svg)](CHANGELOG.md)
+[![Версия](https://img.shields.io/badge/версия-3.6.0-03080a.svg)](CHANGELOG.md)
 [![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-03080a.svg)](LICENSE)
 [![Chrome и Яндекс Браузер](https://img.shields.io/badge/Chrome%20·%20Яндекс%20·%20Edge-расширение-03080a.svg)](#как-установить)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-скрипт-03080a.svg)](#через-tampermonkey)
@@ -160,9 +160,7 @@ AI-агент с браузером (Claude, ChatGPT Agent, Operator, Comet, с�
    - `?sulimarket` - отсортировать то, что сайт загрузил;
    - `?sulimarket=10` - листать выдачу 10 секунд, потом отсортировать всё загруженное (до 180 секунд);
    - `?sulimarket=60&sulimarket-min=200` - листать не меньше 60 секунд и дальше, пока не загрузится 200 карточек
-     (всего до 180 секунд);
-   - `?sulimarket=1&sulimarket-min=all&sulimarket-limit=1800` - листать до конца выдачи; `sulimarket-limit` - свой
-     потолок в секундах, до 3600 (без него - 180). Упёрлись в потолок - `run.stop` = `limit`, `run.end` = `false`.
+     (всего до 180 секунд).
 
    Выдача кончилась (10 секунд нет новых карточек, страница внизу) - SuliMarket сортирует загруженное, не дожидаясь
    конца времени.
@@ -170,7 +168,6 @@ AI-агент с браузером (Claude, ChatGPT Agent, Operator, Comet, с�
    ```
    https://www.ozon.ru/search/?text=наушники&sulimarket=10
    https://www.wildberries.ru/catalog/0/search.aspx?search=чайник&sulimarket=60&sulimarket-min=200
-   https://www.wildberries.ru/catalog/0/search.aspx?search=чайник&sulimarket=1&sulimarket-min=all&sulimarket-limit=1800
    ```
 
 2. Дождитесь `<html data-sulimarket-state="sorted">`. Пока SuliMarket ждёт сайт или листает, там `busy`.
@@ -178,12 +175,12 @@ AI-агент с браузером (Claude, ChatGPT Agent, Operator, Comet, с�
 
    ```json
    {
-     "version": "3.7.0",
+     "version": "3.6.0",
      "site": "wb",
      "countOf": "ratings",
      "state": "sorted",
      "url": "https://www.wildberries.ru/catalog/0/search.aspx?search=...",
-     "run": { "seconds": 60, "min": 200, "limit": 180, "loaded": 640, "end": false, "stop": "min" },
+     "run": { "seconds": 60, "min": 200, "loaded": 640, "end": false, "stop": "min" },
      "items": [
        {
          "rank": 1,
@@ -206,8 +203,7 @@ AI-агент с браузером (Claude, ChatGPT Agent, Operator, Comet, с�
 `count` - число отзывов на Ozon (`countOf: "reviews"`) или оценок на Wildberries (`countOf: "ratings"`), `price` - первая
 цена с карточки в рублях, `oldPrice` - цена до скидки, `delivery` - срок доставки с карточки. `seller` - только на
 Wildberries и только у карточек, где строка продавца уже показана. `run` - как прошла догрузка: `stop` = `min`
-(набрано), `time` (вышло время), `end` (выдача кончилась), `limit` (потолок `run.limit` секунд), `user` (остановили);
-`run.min` = `"all"` - листали до конца; без догрузки
+(набрано), `time` (вышло время), `end` (выдача кончилась), `limit` (180 секунд), `user` (остановили); без догрузки
 `run` пустой. На уже открытой странице то же делает `#sulimarket` или `#sulimarket=10` в конце адреса.
 
 Пример для Playwright:
