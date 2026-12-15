@@ -3,7 +3,10 @@ import tailwindcss from 'eslint-plugin-better-tailwindcss';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import namedColors from 'color-name';
 import { spacingSteps } from './spacing.generated.mjs';
-import { hasViewportHeight, isAllowedOpacity, opacityMessage, strokeMessage, viewportMessage } from './values.mjs';
+import {
+  hasViewportHeight, isAllowedOpacity, opacityMessage, scrollBlockMessage, scrollInlineMessage, scrollWindowClasses, strokeMessage,
+  viewportMessage,
+} from './values.mjs';
 
 const sourceFiles = ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'];
 const jsxFiles = ['**/*.{jsx,tsx}'];
@@ -328,7 +331,90 @@ const strokeRule = {
     };
   },
 };
+// One hover per role (2.15): a class string that reaches a button through its className or next to a variant call
+// cannot carry its own hover. `group-hover:` reacts to a parent and stays allowed.
+const ownHover = /^(?:[^:]+:)*?(?:hover|\[[^\]]*:hover[^\]]*\]):/;
+const buttonHover = {
+  meta: {
+    schema: [{
+      type: 'object', properties: { components: stringList, variantFunctions: stringList }, additionalProperties: false,
+    }],
+    messages: { useVariant: 'Energy + dots 2.15: hover comes from the button variant ({{functions}}). Found "{{found}}".' },
+  },
+  create(context) {
+    const { components = ['Button'], variantFunctions = ['buttonVariants'] } = context.options[0] ?? {};
+    const buttons = new Set(components);
+    const functions = new Set(variantFunctions);
+    const isVariantCall = node => node?.type === 'CallExpression' && node.callee.type === 'Identifier' &&
+      functions.has(node.callee.name);
+
+    function reachesButton(node) {
+      const ancestors = context.sourceCode.getAncestors(node);
+      const attribute = ancestors.findLast(parent => parent.type === 'JSXAttribute');
+      if (attribute?.name.name === 'className' && buttons.has(jsxName(attribute.parent.name))) return true;
+      return ancestors.some(parent => isVariantCall(parent) ||
+        (parent.type === 'CallExpression' && parent.arguments.some(isVariantCall)) ||
+        (parent.type === 'TemplateLiteral' && parent.expressions.some(isVariantCall)));
+    }
+
+    function check(node, text) {
+      if (typeof text !== 'string' || !text.includes('hover') || !reachesButton(node)) return;
+      for (const found of text.split(/\s+/).filter(candidate => ownHover.test(candidate))) {
+        context.report({ node, messageId: 'useVariant', data: { found, functions: [...functions].join(', ') } });
+      }
+    }
+
+    return {
+      Literal: node => check(node, node.value),
+      TemplateElement: node => check(node, node.value.cooked),
+    };
+  },
+};
+
+// 3.7: an element's class text makes a scroll window outside the language window. All the string pieces of one
+// className count together (cn(), conditions, templates): the window class or the gutter anywhere in them passes.
+const scrollClass = String.raw`^(?:${variant}:)*!?overflow(?:-([xy]))?-(?:auto|scroll)$`;
+// Utilities that hide the bar: the two Tailwind plugins' own names; a product adds its own `@utility` names.
+const hiddenBarUtilities = ['scrollbar-hide', 'scrollbar-none'];
+const scrollWindow = {
+  meta: { schema: [{ type: 'object', properties: { windows: stringList, hiddenBars: stringList }, additionalProperties: false }] },
+  create(context) {
+    const { windows: own = [], hiddenBars = [] } = context.options[0] ?? {};
+    const windows = new Set([...scrollWindowClasses, ...own]);
+    const hidden = new Set([...hiddenBarUtilities, ...hiddenBars]);
+    const scroll = new RegExp(scrollClass);
+    return {
+      'JSXAttribute[name.name=/^(?:className|class)$/]'(attribute) {
+        const pieces = [];
+        const collect = node => {
+          if (!node || typeof node !== 'object') return;
+          if (node.type === 'Literal' && typeof node.value === 'string') pieces.push(node.value);
+          else if (node.type === 'TemplateElement') pieces.push(node.value.cooked ?? '');
+          for (const [key, child] of Object.entries(node)) {
+            if (key === 'parent' || key === 'loc' || key === 'range') continue;
+            if (Array.isArray(child)) child.forEach(collect);
+            else if (child && typeof child.type === 'string') collect(child);
+          }
+        };
+        collect(attribute.value);
+        const classes = pieces.join(' ').split(/\s+/).filter(Boolean);
+        const bare = classes.map(name => name.replace(/^(?:[\w-]+:)*!?/, '').replace(/!$/, ''));
+        if (bare.some(name => windows.has(name) || hidden.has(name) || name === '[scrollbar-width:none]')) return;
+        const found = classes.map(name => [name, name.match(scroll)]).filter(([, match]) => match);
+        if (!found.length) return;
+        const sideways = found.find(([, match]) => match[1] !== 'y');
+        const gutter = classes.some(name => /\[scrollbar-gutter:stable[^\]]*\]!?$/.test(name));
+        if (!sideways && gutter) return;
+        const [name] = sideways ?? found[0];
+        context.report({ node: attribute, message: `Energy + dots ${sideways ? scrollInlineMessage : scrollBlockMessage} Found "${name}".` });
+      },
+    };
+  },
+};
+
 const plugin = { rules: {
+  'button-hover': buttonHover,
+  'pressable-cursor': valueRule(() => ({})),
   'no-raw-select': noRawSelect,
   'no-raw-button': noRawButton,
   'viewport-unit': styleValueRule(viewportMessage, value => typeof value === 'string' && hasViewportHeight(value)),
@@ -342,6 +428,7 @@ const plugin = { rules: {
     type: 'object', properties: { components: stringList, presets: stringList }, additionalProperties: false,
   }]),
   'heading-wrap': headingWrap,
+  'scroll-window': scrollWindow,
 } };
 
 const a11yRuleNames = [
@@ -355,8 +442,43 @@ export const sharedEslintRules = new Set([
   'no-restricted-syntax', 'no-restricted-imports', 'better-tailwindcss/enforce-logical-properties',
   'better-tailwindcss/no-restricted-classes', 'energy-dots/no-raw-button', 'energy-dots/viewport-unit',
   'energy-dots/opacity', 'energy-dots/line', 'energy-dots/color', 'energy-dots/motion', 'energy-dots/space',
-  'energy-dots/type-size', 'energy-dots/heading-wrap', ...Object.keys(a11yRules),
+  'energy-dots/type-size', 'energy-dots/heading-wrap', 'energy-dots/button-hover', 'energy-dots/pressable-cursor',
+  'energy-dots/scroll-window',
+  ...Object.keys(a11yRules),
 ]);
+
+const pressableCursor = foundClass(String.raw`^(?!.*disabled)${utility}cursor-default!?$`,
+  'Energy + dots 2.16: a pressable part takes the hand from the base cursor rule.');
+
+/**
+ * Interaction rules without the language tokens, so a brand with its own palette can take them alone (2.15, 2.16).
+ * `buttonComponents` and `buttonVariantFunctions` name the product's button; `pressableFiles` are its pressable
+ * `ui/` components, `pressableIgnores` the files there that do not act on a press. `tailwind` takes the
+ * better-tailwindcss settings (`cwd`, `entryPoint`) when Tailwind is installed in a subfolder.
+ */
+export function interactionRules({
+  buttonComponents = ['Button'], buttonVariantFunctions = ['buttonVariants'],
+  pressableFiles = ['**/components/ui/**/*.{js,jsx,ts,tsx}'], pressableIgnores = [], tailwind,
+} = {}) {
+  return [
+    { files: sourceFiles, languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } },
+    {
+      files: sourceFiles,
+      plugins: { 'energy-dots': plugin },
+      rules: {
+        'energy-dots/button-hover': ['error', { components: buttonComponents, variantFunctions: buttonVariantFunctions }],
+      },
+    },
+    {
+      files: pressableFiles,
+      ignores: pressableIgnores,
+      plugins: { 'energy-dots': plugin },
+      // The vendor engine looks for Tailwind from the lint cwd and turns the rule off when it finds none.
+      ...(tailwind && { settings: { 'better-tailwindcss': tailwind } }),
+      rules: { 'energy-dots/pressable-cursor': ['error', { restrict: [pressableCursor] }] },
+    },
+  ];
+}
 
 const importPaths = paths => ['error', { paths }];
 const doorPath = ({ from, importNames, use }, canon = '5.17') => ({
@@ -369,7 +491,7 @@ const doorPath = ({ from, importNames, use }, canon = '5.17') => ({
 export function eslintRules({
   tabs, doors = [], select = {}, button, headingComponents = [], motionComponents = [], motionPresetNames = [],
   formatFiles = [], tailwind, tailwindColorNames = [], tailwindScale = false, tailwindSpacingSteps = spacingSteps,
-  tailwindTypeNames = [], strokeAdapters = [], logical = false, a11y = false,
+  tailwindTypeNames = [], strokeAdapters = [], logical = false, a11y = false, interaction, scrollWindows = [], scrollbarHidden = [],
 } = {}) {
   const componentSelectors = tabs ? [{
     selector: 'JSXAttribute[name.name="role"] > Literal[value=/^(tab|tablist|tabpanel)$/]',
@@ -409,6 +531,11 @@ export function eslintRules({
         }],
         'energy-dots/heading-wrap': ['error', headingComponents],
       },
+    },
+    {
+      files: jsxFiles,
+      plugins: { 'energy-dots': plugin },
+      rules: { 'energy-dots/scroll-window': ['error', { windows: scrollWindows, hiddenBars: scrollbarHidden }] },
     },
     {
       files: jsxFiles,
@@ -453,6 +580,7 @@ export function eslintRules({
     });
   }
   if (a11y) config.push({ files: sourceFiles, plugins: { 'jsx-a11y': jsxA11y }, rules: a11yRules });
+  if (interaction) config.push(...interactionRules({ tailwind, ...(interaction === true ? {} : interaction) }));
   if (tailwind) {
     config.push({
       files: jsxFiles,

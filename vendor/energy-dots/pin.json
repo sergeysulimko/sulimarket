@@ -1,14 +1,13 @@
 {
   "source": "sulimko-com/design-language",
-  "commit": "2148bb4792faa53b4043e3a1526871672136f18b",
-  "branch": "dev",
-  "version": "1.42.1",
-  "sourceHash": "8f95023870d57a679b8bcccb328ae5da697c0ed5a502d559bf31631a55eedc56",
+  "tag": "design-language-v2.14.6",
+  "commit": "073a49aa3c89c3e91e4acda633d39f06260d604e",
+  "version": "2.14.6",
+  "sourceHash": "f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24",
   "files": [
     "energy-dots.css",
     "primitives.css",
     "focus.js",
     "button.js"
-  ],
-  "update": "Copy the four files byte for byte from design-language/generated at one commit, update this pin and vendor/energy-dots-rules-<version>"
+  ]
 }

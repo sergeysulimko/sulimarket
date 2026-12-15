@@ -1,24 +1,8 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 1.42.1. Source SHA256 8f95023870d57a679b8bcccb328ae5da697c0ed5a502d559bf31631a55eedc56. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.6. Source SHA256 f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24. */
 /* Energy + dots: CSS variables of both themes for any web page (registry center, corp specimen, agent reports).
    Theme: data-theme="light" | "dark" on <html>, otherwise the system setting. */
 @layer ed.base, ed.theme, ed.components;
 @layer ed.base {
-  /* 3.8: The page does not bounce or slide at its edges (Sergey 25.11: "этот боковой оттягивающий эффект меня все время
-     бесит"); an inner scroller keeps its own bounce with `overscroll-behavior: contain`. */
-  :root, body { overscroll-behavior: none; }
-
-  /* 1.18: Both themes supply the selection color. */
-  ::selection { background: var(--selection); }
-
-  /* 8.14: System paint follows the user's contrast palette. */
-  @media (forced-colors: active) {
-    :root { --ed-focus-color: Highlight; }
-    :focus-visible { outline-color: var(--ed-focus-color); }
-    :where(button, input:is([type="button"], [type="submit"], [type="reset"])) { border-color: ButtonBorder; }
-    :where(input:not([type="button"], [type="submit"], [type="reset"]), select, textarea) { border-color: CanvasText; }
-    ::selection { background: Highlight; color: HighlightText; }
-  }
-
   /* 10.18: The caller supplies the normal padding token on each protected edge. */
   .ed-safe-top {
     --ed-safe-top-padding: calc(var(--ed-padding-top, 0px) + env(safe-area-inset-top, 0px));
@@ -33,6 +17,10 @@
     padding-left: var(--ed-safe-left-padding);
     --ed-safe-right-padding: calc(var(--ed-padding-right, 0px) + env(safe-area-inset-right, 0px));
     padding-right: var(--ed-safe-right-padding);
+  }
+  /* Native controls and light-dark() use the language scheme inside component markup. */
+  :where(ed-button, ed-hint, [data-ed-button-native], [class^="ed-"], [class*=" ed-"], [data-ed-scope]) {
+    color-scheme: var(--ed-color-scheme, normal);
   }
 }
 @layer ed.theme {
@@ -67,6 +55,15 @@
     --measure: 760px;
     --measure-reading-chars: 75ch;
     --measure-reading-cjk-chars: 40ch;
+    --ed-i18n-leading-regular: 1.5;
+    --ed-i18n-leading-tall: 1.6;
+    --ed-i18n-leading-cjk: 1.7;
+    --ed-i18n-leading-japanese: 1.9;
+    --ed-i18n-cjk-measure: 40ic;
+    --ed-i18n-expansion-body: 0.4;
+    --ed-i18n-expansion-button: 1;
+    --ed-i18n-expansion-chip: 1;
+    --ed-i18n-expansion-tab: 1;
     --measure-wide: 1440px;
     --measure-wizard: 680px;
     --measure-data: 1200px;
@@ -80,9 +77,14 @@
     --t-base: 150ms;
     --t-panel: 220ms;
     --t-exit: 150ms;
+    --t-collapse: 160ms;
+    --t-expand: 300ms;
+    --t-press: 120ms;
     --t-theme: 0ms;
-    --ease-out: cubic-bezier(0.2, 0, 0, 1);
-    --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --z-sticky: 10;
     --z-dropdown: 55;
     --z-panel: 40;
@@ -148,11 +150,23 @@
     --text-mono-number--line-height: 20px;
     --text-mono-number--font-weight: 500;
     --z-tooltip: 58;
+    --button-primary-hover-background: oklch(0.174 0.004 286);
+    --button-filled-disabled-opacity: 0.5;
     --button-toolbar: 28px;
     --button-action: 32px;
     --button-main: 40px;
     --button-dot: 8px;
     --button-spin: 1000ms;
+    --button-primary-background: oklch(0.174 0.004 286);
+    --button-press-scale: 0.97;
+    --button-close-radius: 6px;
+    --button-icon-disabled-opacity: 0.5;
+    --button-focus-outline-width: 2px;
+    --link-selected-min-height: 24px;
+    --link-primary-background: oklch(0.174 0.004 286);
+    --link-action-pressed-scale: 0.97;
+    --link-focus-ring-width: 2px;
+    --link-selected-indicator-width: 2px;
     --row-condensed: 32px;
     --row-regular: 40px;
     --row-relaxed: 48px;
@@ -171,6 +185,8 @@
     --icon-empty: 20px;
     --icon-figure: 40px;
     --icon-stroke: 1.6;
+    --focus-corner-radius: 4px;
+    --focus-ring-offset: 2px;
     --focus-width: 2px;
     --focus-offset: 2px;
     --checkbox-glyph: 14px;
@@ -193,9 +209,9 @@
     --score-diameter: 5px;
     --score-gap: 2px;
     --score-count: 10;
-    --tooltip-open: 700ms;
-    --tooltip-skip: 300ms;
-    --tooltip-close: 0ms;
+    --tooltip-open: 150ms;
+    --tooltip-skip: 400ms;
+    --tooltip-close: 150ms;
     --tooltip-max-width: 280px;
     --tooltip-padding-x: 8px;
     --tooltip-padding-y: 4px;
@@ -284,7 +300,7 @@
 
   :root,
   :root[data-theme="light"] {
-    color-scheme: light;
+    --ed-color-scheme: light;
     --body: oklch(0.997 0 0);
     --chrome: oklch(0.967 0.004 286);
     --lattice: oklch(0.875 0.004 286);
@@ -361,7 +377,7 @@
   }
 
   :root[data-theme="dark"] {
-    color-scheme: dark;
+    --ed-color-scheme: dark;
     --body: oklch(0.165 0.004 286);
     --chrome: oklch(0.135 0.004 286);
     --lattice: oklch(0.258 0.004 286);
@@ -439,7 +455,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      color-scheme: dark;
+      --ed-color-scheme: dark;
       --body: oklch(0.165 0.004 286);
       --chrome: oklch(0.135 0.004 286);
       --lattice: oklch(0.258 0.004 286);

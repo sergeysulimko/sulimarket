@@ -1,6 +1,6 @@
 {
   "name": "@energy-dots/rules",
-  "version": "1.42.1",
+  "version": "2.14.6",
   "private": true,
   "type": "module",
   "engines": {
@@ -38,7 +38,7 @@
     "postcss": "8.5.33",
     "postcss-value-parser": "4.2.0",
     "stylelint": "18.1.0",
-    "stylelint-value-no-unknown-custom-properties": "6.1.1",
+    "stylelint-value-no-unknown-custom-properties": "7.0.0",
     "typescript": "6.0.3"
   },
   "peerDependencies": {

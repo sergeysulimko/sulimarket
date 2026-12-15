@@ -1,5 +1,9 @@
 # Истории SuliMarket
 
+Окно расширения использует HTML-примитивы языка "Энергия + точки": `ed-button`, `.ed-segment` и `.ed-switch`.
+React-набор предназначен для веб-приложений. В каталоге SuliMarket окна и панели исполняют код расширения.
+Для локальной сборки каталога запусти `npm run storybook:build -- --output-dir design-live-output/storybook`.
+
 `npm ci`, затем `npx playwright install chromium --only-shell`. Команда `npm run design-live` собирает статический
 Storybook, снимает состояния в двух темах и пишет манифест. По умолчанию папка вывода - `design-live-output/`.
 Для публикации задай `DESIGN_LIVE_OUTPUT` (папка проекта в центре) и `DESIGN_MAP` (путь к JSON карты) в окружении
