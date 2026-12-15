@@ -10,6 +10,8 @@ import { markupFindings } from './markup.mjs';
 import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { collectDictionaries, interfaceTextFindings } from './text.mjs';
+import { jsxEntries } from './text-source.mjs';
 
 const { values } = parseArgs({ options: {
   config: { type: 'string', default: 'energy-dots.config.mjs' },
@@ -23,6 +25,8 @@ if (values['write-baseline'] && !baselinePath) throw new Error('Configure a base
 const findings = [];
 const failures = [];
 const disables = [];
+const textOptions = config.text ?? {};
+const textEntries = [];
 const migratedEslintRules = new Set(['energy-dots/color', 'energy-dots/motion', 'energy-dots/space', 'energy-dots/type-size']);
 
 function auditDisable(file, line, text, syntax, activeRules) {
@@ -45,14 +49,18 @@ if (config.eslint) {
   });
   for (const result of await eslint.lintFiles(files)) {
     const file = relative('.', result.filePath);
-    const source = await readFile(result.filePath, 'utf8');
     const { rules } = (await eslint.calculateConfigForFile(result.filePath)) ?? {};
     const activeRules = new Set(Object.keys(rules ?? {}).filter(rule => sharedEslintRules.has(rule) && rules[rule][0]));
-    if (!result.messages.some(message => message.fatal) && source.includes('eslint-disable')) {
-      const { ast } = parser.parseForESLint(source, { filePath: result.filePath, jsx: true });
-      for (const comment of ast.comments) {
-        auditDisable(file, comment.loc.start.line, comment.value,
-          /^(eslint-disable(?:-next-line|-line)?)(?=\s|$)([\s\S]*)$/, activeRules);
+    if (rules && !result.messages.some(message => message.fatal)) {
+      const source = await readFile(result.filePath, 'utf8');
+      const readText = !textOptions.jsx && /\.[jt]sx?$/.test(file) && /<(?:[A-Za-z]|>)/.test(source);
+      if (readText || source.includes('eslint-disable')) {
+        const parsed = parser.parseForESLint(source, { filePath: result.filePath, jsx: true });
+        if (readText) textEntries.push(...jsxEntries(source, file, textOptions, parsed));
+        for (const comment of parsed.ast.comments) {
+          auditDisable(file, comment.loc.start.line, comment.value,
+            /^(eslint-disable(?:-next-line|-line)?)(?=\s|$)([\s\S]*)$/, activeRules);
+        }
       }
     }
     for (const warning of result.messages) {
@@ -94,6 +102,16 @@ if (config.markup) {
     for (const finding of markupFindings(source)) findings.push({ file: relative('.', resolve(path)), ...finding });
   }
 }
+
+if (textOptions.jsx) {
+  for await (const entry of glob(textOptions.jsx, { withFileTypes: true, exclude: textOptions.exclude ?? [] })) {
+    if (!entry.isFile()) continue;
+    const file = relative('.', resolve(entry.parentPath, entry.name));
+    textEntries.push(...jsxEntries(await readFile(file, 'utf8'), file, textOptions));
+  }
+}
+textEntries.push(...await collectDictionaries(textOptions));
+findings.push(...await interfaceTextFindings(textEntries, textOptions));
 
 let baseline;
 if (baselinePath) {

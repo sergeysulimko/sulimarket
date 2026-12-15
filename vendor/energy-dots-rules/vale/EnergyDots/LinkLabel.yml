@@ -1,0 +1,9 @@
+extends: existence
+description: "VOICE-AND-FORM.md §12"
+level: error
+message: "Replace '%s' with the destination or the action the link opens."
+scope: ["text & ~comment", text.comment.linklabel]
+ignorecase: true
+nonword: true
+raw:
+  - '(?m)^[ \t]*(?:Подробнее|здесь|нажмите|click here|Read more|Learn more)[ \t]*$'

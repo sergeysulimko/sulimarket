@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import stylelint from 'stylelint';
 import unknownCustomProperties from 'stylelint-value-no-unknown-custom-properties';
+import ruleMap from './rule-map.json' with { type: 'json' };
 import { opacityMessage, scrollAxes, scrollBlockMessage, scrollInlineMessage, scrollWindowClasses } from './values.mjs';
 
 const languageCss = fileURLToPath(new URL('../generated/energy-dots.css', import.meta.url));
@@ -213,9 +214,13 @@ export function stylelintRules({
   const available = [...new Set([...declared, ...explicitNames])];
   const importFrom = [...files, { customProperties: Object.fromEntries(explicitNames.map(name => [name, {}])) }];
 
+  const plugins = [...paintPlugins, opacityPlugin, iconPlugin(icon), scrollPlugin, unknownCustomProperties];
+  for (const { ruleName, rule } of plugins) {
+    if (ruleName.startsWith('energy-dots/')) rule.meta = { ...rule.meta, laws: ruleMap.stylelintRules[ruleName] };
+  }
   return {
     ignoreFiles,
-    plugins: [...paintPlugins, opacityPlugin, iconPlugin(icon), scrollPlugin, unknownCustomProperties],
+    plugins,
     reportDescriptionlessDisables: logical ? true : [true, { except: ['property-disallowed-list'] }],
     rules: {
       'declaration-property-custom-property-allowed-list': {

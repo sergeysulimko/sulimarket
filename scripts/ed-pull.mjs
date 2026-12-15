@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const [version, source = join(homedir(), 'Dev', 'sulimko-com')] = process.argv.slice(2);
 if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || process.argv.length > 4) {
@@ -29,8 +29,11 @@ const markup = rulesFiles.find(([file]) => file === 'markup.mjs');
 markup[1] = markup[1].replace(/ \(record: [^)]+\)/, '');
 
 function install(dir, entries, pin) {
-    mkdirSync(dir, { recursive: true });
-    for (const [file, source] of entries) writeFileSync(join(dir, file), source);
+    for (const [file, source] of entries) {
+        const path = join(dir, file);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, source);
+    }
     writeFileSync(join(dir, 'pin.json'), `${JSON.stringify(pin, null, 2)}\n`);
 }
 
