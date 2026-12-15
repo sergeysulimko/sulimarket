@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.6. Source SHA256 f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.7. Source SHA256 4e2e2ab62b72aa1bb44c0a7836b0a0fef12cc0e34132f700064c7e17aa6f18bb. */
 @layer ed.base, ed.theme, ed.components;
 @layer ed.components {
   @scope (:where([data-ed-scope])) {
@@ -2301,6 +2301,12 @@
     flex: none;
     transition: transform var(--t-base) var(--ease-out);
   }
+  .ed-disclosure > summary > span[data-ed-chevron] {
+    display: grid;
+    place-items: center;
+    line-height: 1;
+  }
+  .ed-disclosure > summary:dir(rtl) > [data-ed-chevron] { transform: scaleX(-1); }
   .ed-disclosure[open] > summary > [data-ed-chevron] { transform: rotate(90deg); }
   .ed-disclosure > summary:hover { color: var(--ink); }
   .ed-disclosure::details-content {
