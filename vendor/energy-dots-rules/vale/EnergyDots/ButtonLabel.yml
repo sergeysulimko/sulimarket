@@ -1,0 +1,8 @@
+extends: existence
+description: "VOICE-AND-FORM.md §12"
+level: error
+message: "Replace '%s' with the action the button performs."
+scope: ["text & ~comment", text.comment.buttonlabel]
+nonword: true
+raw:
+  - '(?m)^[ \t]*OK[ \t]*$'

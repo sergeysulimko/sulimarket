@@ -105,6 +105,37 @@ For Swift, copy `swiftlint.yml` beside the token pin and make it the parent of t
 Keep product-specific rules and exclusions in the child config. Use SwiftLint 0.65.1 or later. Swift fixtures run
 with `pnpm --filter @energy-dots/rules test:swift`. On Linux, run the fixtures with a SwiftLint build that has SourceKit, such as the official container.
 
+## Updating to 2.14.11
+
+The existing `energy-dots-check` command now checks static JSX copy in the consumer's ESLint scope and locale
+dictionary values. It includes the official [Vale Node package](https://www.npmjs.com/package/@vale-cli/vale)
+with platform binaries and works without a global Vale installation or a grammar download. The shared baseline
+records text findings by file, check and message using the same adoption path as CSS and JSX.
+
+The default dictionary search reads locale-named JSON and TS/JS dictionaries under `i18n`, `messages`, `locales`
+and `dictionaries`. Dictionary keys that identify the control select its text contract. Declare aliases when
+the product uses another dictionary shape or names its own component. The product config can supply:
+
+```js
+text: {
+  dictionaries: ['src/i18n/{en,ru}.ts'],
+  components: { button: ['PrimaryAction'], tableHeader: ['ColumnHeading'] },
+  fields: { 'report.downloadLabel': 'button' },
+}
+```
+
+`text.jsx` takes globs for projects with a separate JSX scope. `text.exclude` adds file exclusions for the
+dictionary and separate JSX scopes. A single-language product can set `text.locale`; JSX `lang` and the
+dictionary's file locale take precedence in their respective scopes. Control roles are `button`, `badge`,
+`tab`, `menuItem`, `tableHeader`, `cell`, `link`, `emptyTitle`, and `dataTag` for service tags with the
+law's two-word budget. Use `copy` for a dictionary value whose key otherwise resembles a control label.
+
+A brand can set `text.typography` from its canon using `decimal`, `groupSpaces`, `unitSpaces`,
+`percentSpace` (also used for the multiplication sign), `shortWordSpaces` and `units`.
+Defaults follow RULES.md 9.6 and 9.8. The unit list covers literal quantities. Values assembled from data should
+use the product formatter. The package's `files` list contains nested Vale files. Preserve their paths
+when vendoring. The machine-readable metadata is available at `@energy-dots/rules/rule-map.json`.
+
 ## Updating to 1.66.0
 
 One check for corp rule 3.7, on by default in both presets: a scroll window is the language window (`.ed-scroll`,

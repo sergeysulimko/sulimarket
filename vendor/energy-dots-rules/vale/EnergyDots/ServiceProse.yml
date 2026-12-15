@@ -1,0 +1,9 @@
+extends: existence
+description: "RULES.md 9.24, INTERFACE-TEXT.md §Главное п.2"
+scope: text & ~comment
+level: error
+message: "Move '%s' into a source, date, method or qualification field."
+nonword: true
+ignorecase: true
+raw:
+  - '(?m)(?:^|[·;][ \t]*)(?:(?:источник|дата наблюдения|методика|оговорка|продавец|source|observation date|methodology|caveat|seller)[ \t]*:(?=[ \t]*\S)|наблюдение канала от[ \t]+\d{2}\.\d{2}\.\d{4})'

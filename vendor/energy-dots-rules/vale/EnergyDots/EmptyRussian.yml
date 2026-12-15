@@ -1,0 +1,16 @@
+extends: existence
+description: "VOICE-AND-FORM.md §12, VOICE-AND-FORM.md §3"
+message: "Уберите «%s», назовите факт или действие."
+level: warning
+scope: ["text & ~comment", text.comment.dictionary]
+ignorecase: true
+tokens:
+  - важно отметить
+  - стоит отметить
+  - в заключение
+  - в современном мире
+  - является
+  - осуществлять
+  - данный
+  - в рамках
+  - 'не просто\s+[^.!?;\n]+?,?\s+а\s+\S+'

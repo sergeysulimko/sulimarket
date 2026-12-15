@@ -1,0 +1,14 @@
+extends: existence
+description: "VOICE-AND-FORM.md §12, VOICE-AND-FORM.md §3"
+message: "Replace '%s' with the fact or action it introduces."
+level: warning
+scope: ["text & ~comment", text.comment.dictionary]
+ignorecase: true
+tokens:
+  - stands as
+  - serves as
+  - testament
+  - pivotal
+  - underscores
+  - game[- ]changer
+  - "in today['’]s rapidly evolving"

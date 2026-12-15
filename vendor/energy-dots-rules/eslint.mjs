@@ -3,6 +3,7 @@ import tailwindcss from 'eslint-plugin-better-tailwindcss';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import namedColors from 'color-name';
 import { spacingSteps } from './spacing.generated.mjs';
+import ruleMap from './rule-map.json' with { type: 'json' };
 import {
   hasViewportHeight, isAllowedOpacity, opacityMessage, scrollBlockMessage, scrollInlineMessage, scrollWindowClasses, strokeMessage,
   viewportMessage,
@@ -412,7 +413,7 @@ const scrollWindow = {
   },
 };
 
-const plugin = { rules: {
+const ownRules = {
   'button-hover': buttonHover,
   'pressable-cursor': valueRule(() => ({})),
   'no-raw-select': noRawSelect,
@@ -429,7 +430,10 @@ const plugin = { rules: {
   }]),
   'heading-wrap': headingWrap,
   'scroll-window': scrollWindow,
-} };
+};
+const plugin = { rules: Object.fromEntries(Object.entries(ownRules).map(([name, rule]) => [name, {
+  ...rule, meta: { ...rule.meta, laws: ruleMap.eslintRules[`energy-dots/${name}`] },
+}])) };
 
 const a11yRuleNames = [
   'alt-text', 'anchor-is-valid', 'no-autofocus', 'label-has-associated-control', 'role-supports-aria-props',

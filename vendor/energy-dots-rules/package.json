@@ -1,6 +1,6 @@
 {
   "name": "@energy-dots/rules",
-  "version": "2.14.7",
+  "version": "2.14.11",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,8 @@
   "exports": {
     "./eslint": "./eslint.mjs",
     "./stylelint": "./stylelint.mjs",
-    "./markup": "./markup.mjs"
+    "./markup": "./markup.mjs",
+    "./rule-map.json": "./rule-map.json"
   },
   "files": [
     "check.mjs",
@@ -21,16 +22,26 @@
     "stylelint.mjs",
     "spacing.generated.mjs",
     "values.mjs",
+    "text.mjs",
+    "text-source.mjs",
+    "rule-map.json",
+    "vale/interface.ini",
+    "vale/EnergyDots/ButtonLabel.yml",
+    "vale/EnergyDots/EmptyEnglish.yml",
+    "vale/EnergyDots/EmptyRussian.yml",
+    "vale/EnergyDots/LinkLabel.yml",
+    "vale/EnergyDots/ServiceProse.yml",
     "swiftlint.yml",
     "README.md"
   ],
   "scripts": {
-    "test": "node --test rules.test.mjs",
+    "test": "node --test rules.test.mjs text.test.mjs",
     "test:install": "node --test install.test.mjs",
     "test:swift": "node --test swiftlint.test.mjs"
   },
   "dependencies": {
     "@typescript-eslint/parser": "8.74.0",
+    "@vale-cli/vale": "3.31.0",
     "color-name": "2.1.1",
     "eslint": "10.15.0",
     "eslint-plugin-better-tailwindcss": "4.11.0",

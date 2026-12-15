@@ -1,0 +1,515 @@
+{
+  "schemaVersion": 1,
+  "package": "@energy-dots/rules",
+  "version": "2.14.11",
+  "implements": {
+    "RULES.md": "2026-12-15",
+    "INTERFACE-TEXT.md": "2026-12-04",
+    "VOICE-AND-FORM.md": "2026-12-15",
+    "MULTILINGUAL.md": "2026-12-10"
+  },
+  "sources": {
+    "RULES.md": "teams/design/RULES.md",
+    "INTERFACE-TEXT.md": "standards/INTERFACE-TEXT.md",
+    "VOICE-AND-FORM.md": "standards/VOICE-AND-FORM.md",
+    "MULTILINGUAL.md": "standards/MULTILINGUAL.md"
+  },
+  "eslintRules": {
+    "no-restricted-syntax": [
+      "RULES.md 1.1",
+      "RULES.md 1.4",
+      "RULES.md 2.1",
+      "RULES.md 4.4",
+      "RULES.md 5.7",
+      "RULES.md 5.9",
+      "RULES.md 5.12",
+      "RULES.md 8.5",
+      "RULES.md 9.4",
+      "RULES.md 9.5",
+      "RULES.md 9.6",
+      "RULES.md 10.4"
+    ],
+    "no-restricted-imports": [
+      "RULES.md 5.17",
+      "RULES.md 8.5"
+    ],
+    "better-tailwindcss/enforce-logical-properties": [
+      "RULES.md 10.15",
+      "MULTILINGUAL.md §2"
+    ],
+    "better-tailwindcss/no-restricted-classes": [
+      "RULES.md 1.4",
+      "RULES.md 4.4",
+      "RULES.md 5.7",
+      "RULES.md 5.9",
+      "RULES.md 9.4"
+    ],
+    "energy-dots/no-raw-select": [
+      "RULES.md 5.17"
+    ],
+    "energy-dots/no-raw-button": [
+      "RULES.md 5.17"
+    ],
+    "energy-dots/viewport-unit": [
+      "RULES.md 10.18"
+    ],
+    "energy-dots/opacity": [
+      "RULES.md 1.19"
+    ],
+    "energy-dots/line": [
+      "RULES.md 5.9"
+    ],
+    "energy-dots/color": [
+      "RULES.md 1.1"
+    ],
+    "energy-dots/motion": [
+      "RULES.md 2.1",
+      "RULES.md 2.2"
+    ],
+    "energy-dots/space": [
+      "RULES.md 5.12"
+    ],
+    "energy-dots/type-size": [
+      "RULES.md 9.4"
+    ],
+    "energy-dots/heading-wrap": [
+      "RULES.md 9.13"
+    ],
+    "energy-dots/button-hover": [
+      "RULES.md 2.15"
+    ],
+    "energy-dots/pressable-cursor": [
+      "RULES.md 2.16"
+    ],
+    "energy-dots/scroll-window": [
+      "RULES.md 3.7"
+    ],
+    "jsx-a11y/alt-text": [
+      "RULES.md 14.5",
+      "WCAG 2.2 §1.1.1"
+    ],
+    "jsx-a11y/anchor-is-valid": [
+      "RULES.md 8.8",
+      "RULES.md 9.25"
+    ],
+    "jsx-a11y/no-autofocus": [
+      "RULES.md 8.4",
+      "RULES.md 8.6"
+    ],
+    "jsx-a11y/label-has-associated-control": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/role-supports-aria-props": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/role-has-required-aria-props": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/aria-props": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/aria-role": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/no-redundant-roles": [
+      "RULES.md 8.8"
+    ],
+    "jsx-a11y/heading-has-content": [
+      "WCAG 2.2 §2.4.6"
+    ],
+    "jsx-a11y/html-has-lang": [
+      "WCAG 2.2 §3.1.1"
+    ],
+    "jsx-a11y/iframe-has-title": [
+      "WCAG 2.2 §4.1.2"
+    ],
+    "jsx-a11y/img-redundant-alt": [
+      "RULES.md 14.5",
+      "WCAG 2.2 §1.1.1"
+    ],
+    "jsx-a11y/no-access-key": [
+      "RULES.md 8.4"
+    ],
+    "jsx-a11y/tabindex-no-positive": [
+      "RULES.md 8.4"
+    ]
+  },
+  "stylelintRules": {
+    "declaration-property-custom-property-allowed-list": [
+      "RULES.md 1.1",
+      "RULES.md 1.4",
+      "RULES.md 2.1",
+      "RULES.md 2.2",
+      "RULES.md 4.4",
+      "RULES.md 5.7",
+      "RULES.md 5.9",
+      "RULES.md 5.12",
+      "RULES.md 9.4",
+      "RULES.md 9.5"
+    ],
+    "declaration-property-value-allowed-list": [
+      "RULES.md 1.1",
+      "RULES.md 1.4",
+      "RULES.md 2.1",
+      "RULES.md 2.2",
+      "RULES.md 4.4",
+      "RULES.md 5.7",
+      "RULES.md 5.9",
+      "RULES.md 5.12",
+      "RULES.md 9.4",
+      "RULES.md 9.5"
+    ],
+    "declaration-property-unit-allowed-list": [
+      "RULES.md 1.4",
+      "RULES.md 4.4",
+      "RULES.md 5.7",
+      "RULES.md 5.9",
+      "RULES.md 5.12",
+      "RULES.md 9.4"
+    ],
+    "declaration-property-value-disallowed-list": [
+      "RULES.md 2.1",
+      "RULES.md 2.2",
+      "RULES.md 5.9",
+      "RULES.md 10.15",
+      "MULTILINGUAL.md §2"
+    ],
+    "unit-disallowed-list": [
+      "RULES.md 10.18"
+    ],
+    "csstools/value-no-unknown-custom-properties": [
+      "RULES.md 5.13"
+    ],
+    "media-feature-name-value-allowed-list": [
+      "RULES.md 3.12"
+    ],
+    "energy-dots/color-no-hex": [
+      "RULES.md 1.1"
+    ],
+    "energy-dots/function-disallowed-list": [
+      "RULES.md 1.1"
+    ],
+    "color-named": [
+      "RULES.md 1.1"
+    ],
+    "energy-dots/opacity": [
+      "RULES.md 1.19"
+    ],
+    "energy-dots/icon-size": [
+      "RULES.md 10.4"
+    ],
+    "energy-dots/scroll-window": [
+      "RULES.md 3.7"
+    ],
+    "property-disallowed-list": [
+      "RULES.md 10.15",
+      "MULTILINGUAL.md §2"
+    ]
+  },
+  "valeRules": {
+    "EnergyDots.ButtonLabel": [
+      "VOICE-AND-FORM.md §12"
+    ],
+    "EnergyDots.EmptyEnglish": [
+      "VOICE-AND-FORM.md §12",
+      "VOICE-AND-FORM.md §3"
+    ],
+    "EnergyDots.EmptyRussian": [
+      "VOICE-AND-FORM.md §12",
+      "VOICE-AND-FORM.md §3"
+    ],
+    "EnergyDots.LinkLabel": [
+      "VOICE-AND-FORM.md §12"
+    ],
+    "EnergyDots.ServiceProse": [
+      "RULES.md 9.24",
+      "INTERFACE-TEXT.md §Главное п.2"
+    ]
+  },
+  "textRules": {
+    "energy-dots/text-budget": [
+      "INTERFACE-TEXT.md §Бюджет по месту",
+      "INTERFACE-TEXT.md §Оговорка и машины"
+    ],
+    "energy-dots/text-line-break": [
+      "RULES.md 9.1"
+    ],
+    "energy-dots/empty-title": [
+      "VOICE-AND-FORM.md §12"
+    ],
+    "energy-dots/ru-number": [
+      "RULES.md 9.6"
+    ],
+    "energy-dots/ru-unit-space": [
+      "RULES.md 9.6",
+      "RULES.md 9.8",
+      "INTERFACE-TEXT.md §Сокращение или перенос"
+    ],
+    "energy-dots/ru-short-word": [
+      "RULES.md 9.8"
+    ],
+    "energy-dots/middle-dot-edge": [
+      "RULES.md 9.8"
+    ]
+  },
+  "checks": [
+    {
+      "id": "kit-text-clipping",
+      "name": "Набор · обрезка текста",
+      "laws": [
+        "RULES.md 6.8",
+        "RULES.md 8.7",
+        "RULES.md 9.1"
+      ]
+    },
+    {
+      "id": "kit-one-line-wrapped",
+      "name": "Набор · перенос подписи",
+      "laws": [
+        "RULES.md 9.1"
+      ]
+    },
+    {
+      "id": "kit-token-split",
+      "name": "Набор · разрыв слова",
+      "laws": [
+        "RULES.md 9.1",
+        "RULES.md 9.8",
+        "RULES.md 9.13"
+      ]
+    },
+    {
+      "id": "kit-clipped-child",
+      "name": "Набор · обрезка элемента",
+      "laws": [
+        "RULES.md 5.23",
+        "RULES.md 10.19"
+      ]
+    },
+    {
+      "id": "kit-element-viewport",
+      "name": "Набор · переполнение",
+      "laws": [
+        "RULES.md 10.8"
+      ]
+    },
+    {
+      "id": "kit-sibling-overlap",
+      "name": "Набор · наложение",
+      "laws": [
+        "RULES.md 10.19"
+      ]
+    },
+    {
+      "id": "kit-corner-bleed",
+      "name": "Набор · фон угла",
+      "laws": [
+        "RULES.md 5.7"
+      ]
+    },
+    {
+      "id": "kit-focus-tab",
+      "name": "Набор · фокус присутствует",
+      "laws": [
+        "RULES.md 8.2",
+        "RULES.md 8.4"
+      ]
+    },
+    {
+      "id": "kit-focus-covered",
+      "name": "Набор · фокус перекрыт",
+      "laws": [
+        "RULES.md 8.2",
+        "RULES.md 8.4"
+      ]
+    },
+    {
+      "id": "kit-focus-contrast",
+      "name": "Набор · контраст фокуса",
+      "laws": [
+        "RULES.md 1.13",
+        "RULES.md 8.2"
+      ]
+    },
+    {
+      "id": "kit-axe",
+      "name": "Набор · axe",
+      "laws": [
+        "RULES.md 1.13",
+        "RULES.md 8.8"
+      ]
+    },
+    {
+      "id": "kit-button-colours",
+      "name": "Набор · цвета состояний",
+      "laws": [
+        "RULES.md 1.14",
+        "RULES.md 2.15"
+      ]
+    },
+    {
+      "id": "kit-button-feedback",
+      "name": "Набор · видимость hover/press",
+      "laws": [
+        "RULES.md 1.14",
+        "RULES.md 2.15"
+      ]
+    },
+    {
+      "id": "kit-screenshots",
+      "name": "Набор · снимки",
+      "laws": [
+        "CHECKS-AND-REVIEW.md §Инструменты",
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "kit-component-scenarios",
+      "name": "Набор · сценарии компонентов",
+      "laws": [
+        "RULES.md 2.1",
+        "RULES.md 2.2",
+        "RULES.md 3.13",
+        "RULES.md 5.17",
+        "RULES.md 8.5",
+        "RULES.md 8.7",
+        "RULES.md 8.13",
+        "RULES.md 9.21"
+      ]
+    },
+    {
+      "id": "kit-motion",
+      "name": "Набор · тайминги",
+      "laws": [
+        "RULES.md 2.1",
+        "RULES.md 2.2"
+      ]
+    },
+    {
+      "id": "kit-compare-alignment",
+      "name": "Набор · выравнивание сравнения",
+      "laws": [
+        "RULES.md 5.21"
+      ]
+    },
+    {
+      "id": "kit-token-contract",
+      "name": "Договор токенов",
+      "laws": [
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "site-ed-check",
+      "name": "`ed:check` · сайт",
+      "laws": [
+        "DESIGN-CENTRE.md §4",
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "registry-ed-check",
+      "name": "`ed:check` · реестр",
+      "laws": [
+        "DESIGN-CENTRE.md §4",
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "shadcn-no-restyle",
+      "name": "`@shadcn/lint` · `no-restyle`",
+      "laws": [
+        "RULES.md 5.17",
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "shadcn-no-raw-colors",
+      "name": "`@shadcn/lint` · `no-raw-colors`",
+      "laws": [
+        "RULES.md 1.1"
+      ]
+    },
+    {
+      "id": "registry-pages-layout",
+      "name": "Реестр · `test:pages` геометрия",
+      "laws": [
+        "RULES.md 9.1",
+        "RULES.md 10.8",
+        "RULES.md 10.19"
+      ]
+    },
+    {
+      "id": "registry-pages-axe",
+      "name": "Реестр · `test:pages` axe",
+      "laws": [
+        "RULES.md 1.13",
+        "RULES.md 8.8"
+      ]
+    },
+    {
+      "id": "registry-pages-focus",
+      "name": "Реестр · `test:pages` фокус",
+      "laws": [
+        "RULES.md 1.13",
+        "RULES.md 8.2",
+        "RULES.md 8.4"
+      ]
+    },
+    {
+      "id": "registry-pages-tooltip",
+      "name": "Реестр · `test:pages` подсказка",
+      "laws": [
+        "RULES.md 8.7",
+        "RULES.md 10.24"
+      ]
+    },
+    {
+      "id": "registry-static-facts",
+      "name": "Реестр · ESLint зашитые факты",
+      "laws": [
+        "SITE-AS-DATA.md §1"
+      ]
+    },
+    {
+      "id": "registry-raw-link",
+      "name": "Реестр · ESLint сырая ссылка",
+      "laws": [
+        "RULES.md 5.17",
+        "RULES.md 9.25"
+      ]
+    },
+    {
+      "id": "site-token-drift",
+      "name": "Сайт · выработка токенов и экспортов",
+      "laws": [
+        "RULES.md 5.23"
+      ]
+    },
+    {
+      "id": "site-token-contrast",
+      "name": "Сайт · контраст токенов",
+      "laws": [
+        "RULES.md 1.13",
+        "RULES.md 8.2"
+      ]
+    },
+    {
+      "id": "site-lint-design",
+      "name": "Сайт · `lint:design`",
+      "laws": [
+        "RULES.md 1.1",
+        "RULES.md 2.1",
+        "RULES.md 4.4",
+        "RULES.md 9.4"
+      ]
+    },
+    {
+      "id": "shared-design-rules",
+      "name": "Общие правила кода",
+      "laws": [
+        "CHECKS-AND-REVIEW.md §Инструменты"
+      ]
+    }
+  ]
+}
