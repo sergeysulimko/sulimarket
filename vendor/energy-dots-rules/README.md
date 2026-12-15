@@ -1,5 +1,8 @@
 # Energy + dots code rules
 
+> status: live · 2026-12-01
+
+
 The design center's exact source checks. See the [coverage map](../canon/rule-coverage.json) for canon IDs and limits.
 The consumer supplies its adapters and file scope. The shared presets use the vendor rule engines.
 
@@ -11,6 +14,9 @@ The consumer supplies its adapters and file scope. The shared presets use the ve
 | 1.4 | stylelint, ESLint | Shadows: `box-shadow`, `text-shadow`, JSX style, Tailwind `shadow-[...]` (`energy-dots/shadow`) | `rules.test.mjs` |
 | 1.19 | stylelint, ESLint | Static opacity in CSS and JSX style, plus Tailwind opacity utilities and numeric paint modifiers (`energy-dots/opacity`) | `rules.test.mjs` |
 | 2.1, 2.2 | stylelint, ESLint | Durations, delays and curves in transition and animation, JSX style, Tailwind `duration-`/`delay-`/`ease-[...]`, numeric times in Motion options (`energy-dots/motion`) | `rules.test.mjs` |
+| 2.15 | ESLint | `hover:` in a string that reaches the product button: its `className` and a call beside or inside the variant function (`energy-dots/button-hover`; `interactionRules` or `interaction`) | `rules.test.mjs` |
+| 2.16 | ESLint | `cursor-default` in class strings of the pressable `ui/` files, disabled variants pass; needs Tailwind installed (`energy-dots/pressable-cursor`; `interactionRules` or `interaction`) | `rules.test.mjs` |
+| 3.7 | stylelint, ESLint | A scroll window outside the language window: CSS `overflow` that scrolls down without `scrollbar-gutter: stable`, or sideways, without `scrollbar-width: none`; Tailwind `overflow-(x-\|y-)?(auto\|scroll)` in a JSX class value without `ed-scroll` (down: or `[scrollbar-gutter:stable]`), a hidden bar (`[scrollbar-width:none]`, `scrollbar-hide`, `scrollbar-none`). A product names its own window classes in `scrollWindows` and its bar-hiding utilities in `scrollbarHidden` (`energy-dots/scroll-window`) | `rules.test.mjs` |
 | 4.4 | stylelint, ESLint | `z-index` from the layer ladder, JSX style, Tailwind `z-[...]` (`energy-dots/layer`) | `rules.test.mjs` |
 | 5.7 | stylelint, ESLint | Radius and corner radii, JSX style, Tailwind `rounded-[...]` (`energy-dots/radius`) | `rules.test.mjs` |
 | 5.9 | stylelint, ESLint | Line widths, also inside `border`/`outline` shorthands, JSX style and Tailwind `border-[length]`. Literal JSX `strokeWidth` uses `energy-dots/line` | `rules.test.mjs` |
@@ -98,6 +104,51 @@ Tailwind replacement, use `eslint --fix` with the exported flat config in the co
 For Swift, copy `swiftlint.yml` beside the token pin and make it the parent of the project's design config.
 Keep product-specific rules and exclusions in the child config. Use SwiftLint 0.65.1 or later. Swift fixtures run
 with `pnpm --filter @energy-dots/rules test:swift`. On Linux, run the fixtures with a SwiftLint build that has SourceKit, such as the official container.
+
+## Updating to 1.66.0
+
+One check for corp rule 3.7, on by default in both presets: a scroll window is the language window (`.ed-scroll`,
+`ScrollWindow` from `@energy-dots/scroll-window`, or one of the language's own window classes). A product door to the
+window and the product's own bar-hiding utilities are named, not guessed:
+
+```js
+eslintRules({ scrollWindows: ['app-scroll'], scrollbarHidden: ['no-bar'] });
+stylelintRules({ scrollWindows: ['app-scroll'] });
+```
+
+Record the existing findings in the baseline (`energy-dots-check --write-baseline` after removing the old file); the
+count only goes down.
+
+## Updating to 1.50.0
+
+Two interaction checks (corp rules 2.15 and 2.16). They need no language tokens, so a brand with its own palette
+(SuliHuli, Maps Agent) takes them alone:
+
+```js
+import { interactionRules } from '@energy-dots/rules/eslint';
+
+export default [...interactionRules({
+  buttonComponents: ['Button'],               // default
+  buttonVariantFunctions: ['buttonVariants'], // default
+  pressableFiles: ['src/components/ui/**/*.{ts,tsx}'],
+  pressableIgnores: ['src/components/ui/label.tsx'], // ui files that do not act on a press
+})];
+```
+
+A product on the language passes the same options as `eslintRules({ interaction: { ... } })` or `interaction: true`.
+
+- `energy-dots/button-hover` reports a `hover:` class (also `dark:hover:` and `[&:hover]:`) in the button's
+  `className`, inside a variant call and beside one in `cn(buttonVariants(), ...)` or a template. Move the hover into
+  the variant. `group-hover:` and classes on an `asChild` child pass.
+- `energy-dots/pressable-cursor` reports `cursor-default` in the pressable files; a class with a disabled variant
+  passes. The hand comes from the product's base cursor rule. It reads class strings with the vendor
+  `better-tailwindcss` engine, which looks for Tailwind from the lint cwd and turns the rule off with only a warning
+  when it finds none. A product with Tailwind in a subfolder (SuliHuli `web/`) passes the engine settings:
+  `interactionRules({ tailwind: { cwd: 'web', entryPoint: 'src/app/globals.css' } })`. `eslintRules({ interaction })`
+  hands its own `tailwind` option on.
+
+Measured 01.12.2026 on ElectroAtlas `dev`: one hover beside the ghost variant and two `cursor-default` on the select's
+scroll buttons; sulimko.com: none.
 
 ## Updating to 1.31.0
 

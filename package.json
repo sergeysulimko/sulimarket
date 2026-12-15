@@ -6,12 +6,19 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "ed:pull": "node scripts/ed-pull.mjs",
+    "storybook:build": "node scripts/design-live/generate.mjs && storybook build",
     "design-live": "node --env-file-if-exists=.storybook/design-live.local.env scripts/design-live/publish.mjs",
     "design-live:coverage": "node --env-file-if-exists=.storybook/design-live.local.env scripts/design-live/coverage.mjs",
     "check:design": "energy-dots-check"
   },
+  "overrides": {
+    "stylelint-value-no-unknown-custom-properties": {
+      "stylelint": "18.1.0"
+    }
+  },
   "devDependencies": {
-    "@energy-dots/rules": "file:./vendor/energy-dots-rules-1.42.1",
+    "@energy-dots/rules": "file:./vendor/energy-dots-rules",
     "@storybook/html-vite": "10.6.8",
     "playwright": "1.65.1",
     "storybook": "10.6.8",

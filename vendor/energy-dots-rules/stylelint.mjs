@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import stylelint from 'stylelint';
 import unknownCustomProperties from 'stylelint-value-no-unknown-custom-properties';
-import { opacityMessage } from './values.mjs';
+import { opacityMessage, scrollAxes, scrollBlockMessage, scrollInlineMessage, scrollWindowClasses } from './values.mjs';
 
 const languageCss = fileURLToPath(new URL('../generated/energy-dots.css', import.meta.url));
 const nativeValues = ['inherit', 'initial', 'unset', 'revert', 'revert-layer'];
@@ -35,7 +35,8 @@ const tokenKinds = {
   radius: /^--radius(?:-|$)/,
   line: /^--(?:hairline|focus-width|(?:chart|icon)-stroke)$/,
   layer: /^--z-/,
-  duration: /^--(?:t-|motion-)/,
+  // The button's own spin (`--button-spin`, base/button.css) is a duration token of the language too (1.72.1).
+  duration: /^--(?:t-|motion-|button-spin$)/,
   curve: /^--(?:ease-|motion-)/,
   fontWeight: /^--(?:text-.+--font-weight|font-weight-.+)$/,
   lineHeight: /^--(?:text-.+--line-height|line-height-.+)$/,
@@ -102,6 +103,45 @@ function iconPlugin(allowedTokens) {
     node => `Energy + dots ${iconMessage} Found "${node.prop}: ${node.value}" (${iconRule})`);
 }
 
+// 3.7: a declaration block that makes a scroll window outside the language window. Facts about the same selector
+// anywhere in the file count (the gutter in the base rule, the overflow in a media query). A hidden bar
+// (scrollbar-width: none) moves nothing.
+const scrollRule = 'energy-dots/scroll-window';
+const classNames = selector => [...selector.replace(/\[[^\]]*\]|"[^"]*"|'[^']*'/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(([, name]) => name);
+const selectorKey = selector => selector.replace(/\s+/g, ' ').trim();
+const scrollPlugin = stylelint.createPlugin(scrollRule, (option, extra = {}) => (root, result) => {
+  const { report, validateOptions } = stylelint.utils;
+  if (!validateOptions(result, scrollRule, { actual: option, possible: [true] },
+    { actual: extra, possible: { scrollWindows: [value => typeof value === 'string'] }, optional: true })) return;
+  const windows = new Set([...scrollWindowClasses, ...(extra.scrollWindows ?? [])]);
+  const facts = new Map();
+  const blocks = [];
+  root.walkRules(rule => {
+    const declarations = (rule.nodes ?? []).filter(node => node.type === 'decl');
+    const key = selectorKey(rule.selector);
+    const known = facts.get(key) ?? { gutter: false, hidden: false };
+    for (const { prop, value } of declarations) {
+      const name = prop.toLowerCase();
+      if (name === 'scrollbar-gutter' && /^stable\b/i.test(value.trim())) known.gutter = true;
+      if (name === 'scrollbar-width' && /^none$/i.test(value.trim())) known.hidden = true;
+    }
+    facts.set(key, known);
+    blocks.push({ rule, declarations, key });
+  });
+  for (const { rule, declarations, key } of blocks) {
+    const overflow = declarations.filter(({ prop }) => /^overflow(?:-(?:x|y|inline|block))?$/i.test(prop));
+    if (!overflow.length) continue;
+    const axes = scrollAxes(overflow.map(({ prop, value }) => [prop.toLowerCase(), value]));
+    const known = facts.get(key);
+    if (!axes.inline && !axes.block || known.hidden || classNames(rule.selector).some(name => windows.has(name))) continue;
+    if (!axes.inline && known.gutter) continue;
+    report({
+      ruleName: scrollRule, result, node: overflow.at(-1),
+      message: `Energy + dots ${axes.inline ? scrollInlineMessage : scrollBlockMessage} (${scrollRule})`,
+    });
+  }
+});
+
 // MULTILINGUAL §2: physical inline edges require an explicit exception in RTL products.
 const logicalValues = {
   'text-align': [/^(?:left|right)$/i],
@@ -123,6 +163,7 @@ export function stylelintRules({
   breakpoints,
   ignoreFiles = [],
   logical = false,
+  scrollWindows = [],
 } = {}) {
   const files = tokenFiles.map(file => resolve(file));
   const declared = new Set(tokenNames);
@@ -174,7 +215,7 @@ export function stylelintRules({
 
   return {
     ignoreFiles,
-    plugins: [...paintPlugins, opacityPlugin, iconPlugin(icon), unknownCustomProperties],
+    plugins: [...paintPlugins, opacityPlugin, iconPlugin(icon), scrollPlugin, unknownCustomProperties],
     reportDescriptionlessDisables: logical ? true : [true, { except: ['property-disallowed-list'] }],
     rules: {
       'declaration-property-custom-property-allowed-list': {
@@ -226,6 +267,7 @@ export function stylelintRules({
       'color-named': ['never', { ignoreProperties: [/^--/, 'mask-image', '-webkit-mask-image'] }],
       [opacityRule]: true,
       [iconRule]: true,
+      [scrollRule]: [true, { scrollWindows }],
       ...(logical ? { 'property-disallowed-list': logicalProperties } : {}),
     },
   };

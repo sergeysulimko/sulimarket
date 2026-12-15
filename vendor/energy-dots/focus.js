@@ -1,26 +1,14 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 1.42.1. Source SHA256 8f95023870d57a679b8bcccb328ae5da697c0ed5a502d559bf31631a55eedc56. */
-{
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.6. Source SHA256 f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24. */
+// Input modality for focus rings (RULES 8.1, 8.2): only Tab enables the ring, and a pointer press clears it.
+// The HTML runtime and the kit can both load this script.
+if (globalThis.document && document.documentElement.dataset.focusReady !== 'tab') {
   const root = document.documentElement;
+  root.dataset.focusReady = 'tab';
+  let focusInput = 'pointer';
+  root.dataset.focusInput = focusInput;
   const hiddenScrollRing = 'data-scroll-focus-hidden';
-  const navigationKeys = new Set([
-    'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    'Home', 'End', 'PageUp', 'PageDown', 'Escape',
-  ]);
-  // Editable input types from WICG/focus-visible's focusTriggersKeyboardModality.
-  const textInputTypes = new Set([
-    'text', 'search', 'url', 'tel', 'email', 'password', 'number',
-    'date', 'month', 'week', 'time', 'datetime', 'datetime-local',
-  ]);
+  const tabFocus = 'data-focus-tab';
   let tabNavigation = false;
-
-  function isEditingKey(event, target) {
-    const editable = target.isContentEditable || (!target.readOnly && (
-      target.tagName === 'TEXTAREA' ||
-      (target.tagName === 'INPUT' && textInputTypes.has(target.type))
-    ));
-    return editable && (event.key.length === 1 || event.isComposing ||
-      event.key === 'Dead' || event.key === 'Backspace' || event.key === 'Delete');
-  }
 
   function hideScrollRing(element) {
     if (element?.getAttribute('tabindex') !== '0') return;
@@ -31,16 +19,12 @@
   }
 
   document.addEventListener('keydown', (event) => {
-    // Keep WICG's modifier guard and require navigation, activation, or text input.
-    if (event.metaKey || event.altKey || event.ctrlKey) return;
-    const focused = document.activeElement;
-    const activationKey = event.key === 'Enter' || event.key === ' ';
-    if (!navigationKeys.has(event.key) &&
-        !(focused?.matches(':focus') && (activationKey || isEditingKey(event, focused)))) return;
-
-    root.dataset.focusInput = 'keyboard';
-    tabNavigation = event.key === 'Tab';
-    if (tabNavigation) focused?.removeAttribute(hiddenScrollRing);
+    tabNavigation = event.key === 'Tab' && !event.metaKey && !event.altKey && !event.ctrlKey;
+    if (tabNavigation) focusInput = 'keyboard';
+    // A previous language pin may have registered its keyboard heuristic earlier in this document.
+    if (root.dataset.focusInput !== focusInput) root.dataset.focusInput = focusInput;
+    if (!tabNavigation) return;
+    document.activeElement?.removeAttribute(hiddenScrollRing);
   }, true);
 
   document.addEventListener('keyup', (event) => {
@@ -48,18 +32,21 @@
   }, true);
 
   document.addEventListener('pointerdown', () => {
-    root.dataset.focusInput = 'pointer';
+    focusInput = root.dataset.focusInput = 'pointer';
     tabNavigation = false;
+    document.activeElement?.removeAttribute(tabFocus);
     hideScrollRing(document.activeElement);
   }, true);
 
-  // Scroll regions have a stricter rule: their ring requires sequential focus.
+  // A hint and a scroll region need the focus move from this Tab, not just keyboard mode.
   document.addEventListener('focusin', (event) => {
-    if (!tabNavigation) hideScrollRing(event.target);
+    if (tabNavigation) event.target.setAttribute(tabFocus, '');
+    else hideScrollRing(event.target);
     tabNavigation = false;
   }, true);
 
   document.addEventListener('focusout', (event) => {
+    event.target.removeAttribute(tabFocus);
     event.target.removeAttribute(hiddenScrollRing);
   }, true);
 

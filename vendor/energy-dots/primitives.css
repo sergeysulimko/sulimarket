@@ -1,528 +1,610 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 1.42.1. Source SHA256 8f95023870d57a679b8bcccb328ae5da697c0ed5a502d559bf31631a55eedc56. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.6. Source SHA256 f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24. */
 @layer ed.base, ed.theme, ed.components;
 @layer ed.components {
-  /* Reading defaults shared by the site and portable primitives. The document supplies lang. */
+  @scope (:where([data-ed-scope])) {
+    /* Shared design primitives from the corp specimen. Load after energy-dots.css.
+       The page sets --pin-top for its chrome; set --pin-h to the sticky toolbar height (0px without one).
+       The page synchronizes .xs-hscroll with .xs-bscroll and updates the scroll/sticky state classes.
+       Правила - свод corp/teams/design/RULES.md (id в комментариях ниже); значения ролей - здесь и в tokens.json. */
 
-  /* One text rendering on all three implementations (system specimen 26.11.2026): Inter features (single-storey a,
-     round quotes and comma) as SkaiSoft NativeTypography, and the platform smoothing of a native Mac app. No
-     -webkit-font-smoothing: antialiased - it thins every stem against SkaiSoft (Sergey 26.11: "на свифте правильно"). */
-  :where(body) { text-rendering: optimizeLegibility; }
-  /* Every `font:` shorthand resets font-feature-settings to normal, so a body rule reached only body itself; important
-     keeps the features under any component shorthand. Figures use font-variant-numeric, not this property. A product
-     that owns another Inter set changes the numbers, never the rule: --font-inter-ss01 (open digits, default 0),
-     --font-inter-cv11, --font-inter-ss03. */
-  :where(body, body *) {
-    font-feature-settings: "cv11" var(--font-inter-cv11), "ss01" var(--font-inter-ss01, 0), "ss03" var(--font-inter-ss03) !important;
-  }
-  :where([lang]) { --measure-script-cap: var(--measure-reading-chars); }
-  :where(:lang(zh, ja)) { --measure-script-cap: var(--measure-reading-cjk-chars); }
-
-  :where(h1, h2, h3, h4, h5, h6, figcaption) { text-wrap: balance; }
-  :where(p, li, dd, blockquote) { text-wrap: pretty; }
-  :where(p, li, dd, dt, th, td, figcaption, blockquote, label, h1, h2, h3, h4, h5, h6) {
-    overflow-wrap: anywhere;
-  }
-  :where(dd, dt, td, th, figcaption, label),
-  :where(:lang(de)) :where(p, li, blockquote, h1, h2, h3, h4, h5, h6) { hyphens: auto; }
-
-  /* Keep identifiers, figures and code out of automatic word breaking. */
-  :where(code, pre, kbd, samp, data, time, [translate="no"]) {
-    hyphens: manual;
-    overflow-wrap: normal;
-  }
-
-  /* Shared design primitives from the corp specimen. Load after energy-dots.css.
-     The page sets --pin-top for its chrome; set --pin-h to the sticky toolbar height (0px without one).
-     The page synchronizes .xs-hscroll with .xs-bscroll and updates the scroll/sticky state classes.
-     Правила - свод corp/teams/design/RULES.md (id в комментариях ниже); значения ролей - здесь и в tokens.json. */
-
-  :root {
-    --ink-2: var(--ink-secondary);
-    --ink-3: var(--ink-muted);
-    --sans: var(--font-sans);
-    --mono: var(--font-mono);
-    /* свод 2.1, 2.2 - corp/teams/design/RULES.md: тайминги и кривые; значения - токены языка */
-    --d-hover: 150ms;
-    --d-open: 220ms;
-    --d-close: 160ms;
-    --d-move: 220ms;
-    --ease: var(--ease-out);
-    /* свод 10.1 - corp/teams/design/RULES.md: --data-w секции - ступень 760px, 960px, 1200px или 1440px. */
-    --data-w: 1200px;
-    --gutter: 32px;
-    /* свод 4.2, 4.1 (S1/T7): высота закрепа считается скриптом (ResizeObserver) - top шапки таблицы = она.
-       По умолчанию 0: страница без полосы-закрепа держит шапку таблицы у верха окна (до 1.23.3 стояло 96 - высота полосы
-       образца corp, и на любой другой странице шапка отрывалась на 96 px внутрь таблицы; Сергей 26.11: "закреп уродливый"). */
-    --pin-top: 0px;
-    --pin-h: 0px;
-    --row: var(--row-h-regular);
-    --head: var(--table-header-h);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :root { --d-open: 0ms; --d-close: 0ms; --d-move: 0ms; }
-  }
-
-  /* 1.6: Theme colours commit together, including generated content and native controls. */
-  :is(:root[data-theme-switching], :root[data-theme-switching] *),
-  :is(:root[data-theme-switching], :root[data-theme-switching] *)::before,
-  :is(:root[data-theme-switching], :root[data-theme-switching] *)::after,
-  :root[data-theme-switching] ::backdrop,
-  :root[data-theme-switching] ::file-selector-button,
-  :root[data-theme-switching] ::marker,
-  :root[data-theme-switching] ::placeholder { transition: none !important; }
-  :root[data-theme-switching] ::details-content { transition: none !important; }
-
-  /* Defaults scoped to primitive markup so it works with or without the specimen shell. */
-  :where(.frame, .frame *, .disc, .disc *, .list, .list *, .lrow, .lrow *) { box-sizing: border-box; }
-  button:where(.disc-head, .lrow, .sort) {
-    font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
-  }
-  :where(ul.list, ol.list, ul.disc-list, ol.disc-list) { list-style: none; margin: 0; padding: 0; }
-
-  .num { font-family: var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; } /* свод 6.3, 9.5 (T5, F1): табличные цифры, моно - только числа в колонках */
-  .tnum { font-variant-numeric: tabular-nums; }                                                 /* свод 6.3 (T5) */
-  tr.grp .num { font-family: var(--sans); font-stretch: normal; }
-
-  /* свод 10.1, 10.2 - corp/teams/design/RULES.md: колонка раздела и малые блоки (W1, W2). */
-  .w-read {                                       /* свод 10.3 (CRAFT W4): текст для чтения - колонка 760 */
-    inline-size: min(var(--measure), var(--measure-script-cap, var(--measure-reading-chars)), 100% - 2 * var(--gutter));
-    margin-inline: auto;
-  }
-  .w-data {                                       /* свод 10.1 (W1): таблица с вкладками и фильтрами - своя ступень, та же ось */
-    width: min(var(--data-w), 100% - 2 * var(--gutter)); margin-inline: auto;
-  }
-  /* свод 10.2 (W2): малые блоки в ряд, зазор 32; число колонок - от ширины колонки, не окна. */
-  .row-small { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start; }
-  .row-small > .section { margin-top: 0; min-width: 0; }
-
-  /* 5.1–5.2: One viewport frame. Use a head and a body (tabindex="0", with an accessible name). */
-  :root:has(.page-frame),
-  body:has(.page-frame) { overflow: hidden; }
-
-  .page-frame {
-    --page-frame-gap: var(--card-gap);
-    --page-frame-radius: var(--radius-l);
-    --page-frame-fade: var(--sp-3);
-    position: fixed;
-    inset-block-start: var(--page-frame-gap);
-    inset-inline: var(--page-frame-gap);
-    box-sizing: border-box;
-    block-size: calc(100dvh - 2 * var(--page-frame-gap));
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    overflow: clip;
-    border: 1px solid var(--line);
-    border-radius: var(--page-frame-radius);
-    background: var(--body);
-  }
-
-  .page-frame-head { background: var(--body); }
-
-  .page-frame-body {
-    /* Any sticky children start at this scrollport, below the frame head. */
-    --pin-top: 0px;
-    --pin-h: 0px;
-    min-inline-size: 0;
-    overflow: auto;
-    scroll-padding-block: var(--page-frame-fade);
-  }
-
-  /* свод 4.6: Fades follow the scroll position with no time-based motion. */
-  @supports (animation-timeline: scroll(nearest block)) {
-    .page-frame-body::before,
-    .page-frame-body::after {
-      content: "";
-      display: block;
-      position: sticky;
-      z-index: 10; /* Below a sticky table head (11), above scrolling rows. */
-      block-size: var(--page-frame-fade);
-      pointer-events: none;
-      opacity: 0;
-      animation: ed-scroll-edge 1ms linear both;
-      animation-timeline: scroll(nearest block);
+    :scope {
+      --ink-2: var(--ink-secondary);
+      --ink-3: var(--ink-muted);
+      --sans: var(--font-sans);
+      --mono: var(--font-mono);
+      /* свод 2.1, 2.2 - corp/teams/design/RULES.md: тайминги и кривые; значения - токены языка */
+      --d-hover: 150ms;
+      --d-open: 220ms;
+      --d-close: 160ms;
+      --d-move: 220ms;
+      --ease: var(--ease-out);
+      /* свод 10.1 - corp/teams/design/RULES.md: --data-w секции - ступень 760px, 960px, 1200px или 1440px. */
+      --data-w: 1200px;
+      --gutter: 32px;
+      /* свод 4.2, 4.1 (S1/T7): высота закрепа считается скриптом (ResizeObserver) - top шапки таблицы = она.
+         По умолчанию 0: страница без полосы-закрепа держит шапку таблицы у верха окна (до 1.23.3 стояло 96 - высота полосы
+         образца corp, и на любой другой странице шапка отрывалась на 96 px внутрь таблицы; Сергей 26.11: "закреп уродливый"). */
+      --pin-top: 0px;
+      --pin-h: 0px;
+      --row: var(--row-h-regular);
+      --head: var(--table-header-h);
     }
 
-    .page-frame-body::before {
-      inset-block-start: 0;
-      margin-block-end: calc(-1 * var(--page-frame-fade));
+    @media (prefers-reduced-motion: reduce) {
+      :scope { --d-open: 0ms; --d-close: 0ms; --d-move: 0ms; }
+    }
+
+    /* The legacy markup is only active inside an explicit language specimen. */
+    :where(.frame, .frame *, .disc, .disc *, .list, .list *, .lrow, .lrow *) { box-sizing: border-box; }
+    button:where(.disc-head, .lrow, .sort) {
+      font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+    }
+    :where(ul.list, ol.list, ul.disc-list, ol.disc-list) { list-style: none; margin: 0; padding: 0; }
+
+    .num { font-family: var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; } /* свод 6.3, 9.5 (T5, F1): табличные цифры, моно - только числа в колонках */
+    .tnum { font-variant-numeric: tabular-nums; }                                                 /* свод 6.3 (T5) */
+    tr.grp .num { font-family: var(--sans); font-stretch: normal; }
+
+    /* свод 10.1, 10.2 - corp/teams/design/RULES.md: колонка раздела и малые блоки (W1, W2). */
+    .w-read {                                       /* свод 10.3 (CRAFT W4): текст для чтения - колонка 760 */
+      inline-size: min(var(--measure), var(--measure-script-cap, var(--measure-reading-chars)), 100% - 2 * var(--gutter));
+      margin-inline: auto;
+    }
+    .w-data {                                       /* свод 10.1 (W1): таблица с вкладками и фильтрами - своя ступень, та же ось */
+      width: min(var(--data-w), 100% - 2 * var(--gutter)); margin-inline: auto;
+    }
+    /* свод 10.2 (W2): малые блоки в ряд, зазор 32; число колонок - от ширины колонки, не окна. */
+    .row-small { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start; }
+    .row-small > .section { margin-top: 0; min-width: 0; }
+
+    /* 5.1–5.2: One viewport frame. Use a head and a body (tabindex="0", with an accessible name). */
+    :where(:scope):root:has(.page-frame),
+    :root[data-ed-scope] body:has(.page-frame) { overflow: hidden; }
+
+    .page-frame {
+      --page-frame-gap: var(--card-gap);
+      --page-frame-radius: var(--radius-l);
+      --page-frame-fade: var(--sp-3);
+      position: fixed;
+      inset-block-start: var(--page-frame-gap);
+      inset-inline: var(--page-frame-gap);
+      box-sizing: border-box;
+      block-size: calc(100dvh - 2 * var(--page-frame-gap));
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: clip;
+      border: 1px solid var(--line);
+      border-radius: var(--page-frame-radius);
+      background: var(--body);
+    }
+
+    .page-frame-head { background: var(--body); }
+
+    .page-frame-body {
+      /* Any sticky children start at this scrollport, below the frame head. */
+      --pin-top: 0px;
+      --pin-h: 0px;
+      min-inline-size: 0;
+      scroll-padding-block: var(--page-frame-fade);
+    }
+
+    /* свод 4.6: Fades follow the scroll position with no time-based motion. */
+    @supports (animation-timeline: scroll(nearest block)) {
+      .page-frame-body::before,
+      .page-frame-body::after {
+        content: "";
+        display: block;
+        position: sticky;
+        z-index: 10; /* Below a sticky table head (11), above scrolling rows. */
+        block-size: var(--page-frame-fade);
+        pointer-events: none;
+        opacity: 0;
+        animation: ed-scroll-edge 1ms linear both;
+        animation-timeline: scroll(nearest block);
+      }
+
+      .page-frame-body::before {
+        inset-block-start: 0;
+        margin-block-end: calc(-1 * var(--page-frame-fade));
+        background: linear-gradient(var(--body), transparent);
+        animation-range: 0px min(100%, var(--page-frame-fade));
+      }
+
+      .page-frame-body::after {
+        inset-block-end: 0;
+        margin-block-start: calc(-1 * var(--page-frame-fade));
+        background: linear-gradient(transparent, var(--body));
+        animation-direction: reverse;
+        animation-range: max(0%, calc(100% - var(--page-frame-fade))) 100%;
+      }
+
+      /* Keep the scrollport's 2px inset focus ring clear of the fades. */
+      :where(:scope:root:not([data-focus-input="pointer"])) .page-frame-body:focus:where(:not([data-scroll-focus-hidden]))::before { clip-path: inset(2px 2px 0); }
+      :where(:scope:root:not([data-focus-input="pointer"])) .page-frame-body:focus:where(:not([data-scroll-focus-hidden]))::after { clip-path: inset(0 2px 2px); }
+
+    }
+
+    /* ───── свод 4.2 (S1): закреп - один блок (вкладки + фильтры) ───── */
+    .pin {
+      position: sticky; inset-block-start: var(--pin-top); z-index: 20;            /* выше шапок внутренних блоков (11-12): они уходят ПОД вкладки */
+      background: var(--body);                        /* свод 4.2: непрозрачный */
+      margin-top: 24px;                               /* P2: шапка - 24 до первого раздела */
+    }
+    .pin::after {                                     /* свод 4.6 (S2): мягкий уход 12 под закрепом */
+      content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; height: 12px;
       background: linear-gradient(var(--body), transparent);
-      animation-range: 0px min(100%, var(--page-frame-fade));
+      pointer-events: none; opacity: 0;
+      transition: opacity var(--d-hover) var(--ease);
+    }
+    .pin.is-stuck::after { opacity: 1; }
+
+    /* ───── свод 13.2, 13.3, 2.1 (D): раскрытие - один элемент ───── */
+    .disc-head {
+      height: var(--row); display: flex; align-items: center; gap: 8px;
+      padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px);   /* L1: плашка выходит на 8 с обеих сторон */
+      border-radius: 6px; text-align: start;
+      transition: background-color var(--d-hover) var(--ease);
+    }
+    @media (hover: hover) { .disc-head:hover { background: var(--pad-hover); } }                     /* свод 13.2 (D1): щёлкается вся строка */
+    .disc-head .chev { width: 16px; height: 16px; flex: none; color: var(--ink-2);
+      transition: transform var(--d-hover) var(--ease); }                  /* свод 2.1 (D3): стрелка 90° за 150 */
+    .disc[data-open="true"] > .disc-head .chev { transform: rotate(90deg); }
+    .disc-head .name { font: 600 15px/22px var(--sans); white-space: nowrap; }
+    .disc-head .cnt { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+    .disc-body {                                                           /* M6: grid 0fr -> 1fr - основной приём */
+      display: grid; grid-template-rows: 0fr; visibility: hidden;
+      transition: grid-template-rows var(--d-close) var(--ease-exit),
+                  visibility 0s linear var(--d-close);                     /* свод 2.1 (D3): закрытие 160, кривая ухода */
+    }
+    .disc[data-open="true"] > .disc-body {
+      grid-template-rows: 1fr; visibility: visible;
+      transition: grid-template-rows var(--d-open) var(--ease), visibility 0s;  /* свод 2.1 (D3): открытие 220 */
+    }
+    .disc-body > div { min-height: 0; overflow-y: clip; }
+    .disc-list { padding-inline-start: 24px; padding-bottom: 8px; }                /* свод 13.3 (D2): край содержимого = край имени; арифметика: вынос -8, отступ 8, стрелка 16, зазор 8 -> +24 от колонки */
+    .disc-list li { height: var(--row); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+    .disc-list li:last-child { border-bottom: 0; }
+    .disc-list .what { white-space: nowrap; }
+    .disc-list .why { color: var(--ink-2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .disc-list .when { color: var(--ink-3); white-space: nowrap; }         /* L4: дата справа в той же строке */
+
+    /* ───────────── L: список с плашками ───────────── */
+    .list li { border-bottom: 1px solid var(--line); }
+    .list li:last-child { border-bottom: 0; }
+    .lrow {
+      width: calc(100% + 16px); margin-inline: -8px;             /* L1: вынос 8 поровну с обеих сторон */
+      padding-inline: 8px;                                       /* L2: 8 = 8; текст на оси заголовка */
+      height: var(--row); display: flex; align-items: center; gap: 8px; border-radius: 6px; text-align: start;
+      transition: background-color var(--d-hover) var(--ease);
+    }
+    @media (hover: hover) { .lrow:hover { background: var(--pad-hover); } }
+    .lrow[aria-current="true"] { background: var(--pad-pressed); }
+    /* свод 1.14, 8.3 (Clientomic C11, 1.16.0): наведение на выбранное - свой шаг поверх плашки "нажато", а не та же плашка */
+    @media (hover: hover) { .lrow[aria-current="true"]:hover { background: linear-gradient(var(--pad-hover), var(--pad-hover)), var(--pad-pressed); } }
+    .lrow .nm { white-space: nowrap; }
+    .lrow .dom { color: var(--ink-2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lrow .dt { color: var(--ink-3); white-space: nowrap; margin-inline-start: 16px; }      /* L4: дата справа, не ближе 24 к соседу */
+    .list li.none { height: var(--row); display: flex; align-items: center; color: var(--ink-3); border-bottom: 0; }
+
+    /* свод 8.1, 8.2 (L5), 4.13 (S5): keyboard focus and scrollbars. */
+    :focus-visible,
+    :where(:scope:root[data-focus-input="keyboard"]) :focus { outline: 2px solid var(--ed-focus-color, var(--ink)); outline-offset: -2px; }  /* свод 8.1, 8.2 (L5, спор 22): кольцо 2 ink внутри элемента - его не режет лента вкладок, рамка таблицы, край карточки */
+    :where(:scope:root:not([data-focus-input="pointer"])) [data-slot="tabs-content"][tabindex="0"]:focus-visible {
+      /* The keyboard ring takes precedence over the kit's idle outline reset in the utilities layer. */
+      outline: var(--focus-width) solid var(--ed-focus-color, var(--ink)) !important;
+      outline-offset: calc(-1 * var(--focus-width));
+    }
+    /* Modality takes precedence over the brand's unlayered shadow token, including when Escape restores focus. */
+    :where(:scope):root[data-focus-input="pointer"] { --focus-shadow: 0 0 0 0 transparent !important; }
+    /* Suppress the native heuristic and consumer outlines after pointer input. */
+    :where(:scope):root[data-focus-input="pointer"] :focus,
+    [tabindex="-1"]:focus,
+    [data-scroll-focus-hidden]:focus { outline: none !important; }
+    /* offset -2 при толщине 2: кольцо занимает внешние 2 px самого элемента; у поля оно ложится на рамку 1 и не выходит наружу */
+
+    /* свод 3.7, 4.13, 4.14: окно прокрутки и полоса - base/scroll.css (1.66.0). */
+
+    /* ───── свод 7.1, 7.5, 7.6 (решение data-state-skeleton-motion, 1.15.0): заглушка ─────
+       Серым - только данные внутри настоящего каркаса (7.3). Полоса мягко пульсирует (Сергей 29.11): прозрачность 100 → 50 % за 2 с, одна фаза на все полосы, без перелива и каскада.
+       .skel-swap кладёт заглушку и содержимое в одну клетку сетки: геометрия не меняется, заглушка растворяется за 150.
+       Готовность - класс .is-ready на .skel-swap; при "уменьшить движение" смена мгновенная, а полоса стоит (свод 2.6). */
+    .skel { display: block; background: var(--fill); border-radius: var(--radius-s); animation: ed-skel-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+    @keyframes ed-skel-pulse { 50% { opacity: .5; } }
+    .skel-swap.is-ready .skel { animation: none; }
+    .skel-swap { display: grid; }
+    .skel-swap > * { grid-area: 1 / 1; min-width: 0; }
+    .skel-swap > .skel-ph { z-index: 1; pointer-events: none; transition: opacity var(--t-exit) var(--ease-exit); }
+    .skel-swap.is-ready > .skel-ph { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { .skel-swap > .skel-ph { transition: none; } .skel { animation: none; } }
+
+    /* ───── 1.16.0: опыт Clientomic (corp/teams/design/research/2026-11-25-clientomic) ───── */
+    /* свод 1.12, 8.3, 1.14 (Clientomic C23, A24): чип фильтра. Выкл - тихий контур line.control и ink.2; вкл - плашка
+       "нажато", рамка line.strong и ink - три признака, не одна серая заливка. Наведение на включённый - шаг поверх плашки. */
+    button:where(.chip, .tile) { font: inherit; color: inherit; background: none; margin: 0; cursor: pointer; text-align: start; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+      border: 1px solid var(--line-control); border-radius: var(--radius-s);
+      background: transparent; color: var(--ink-2); font: 500 13px/18px var(--sans); white-space: nowrap; cursor: pointer;
+      transition: background-color var(--d-hover) var(--ease), border-color var(--d-hover) var(--ease), color var(--d-hover) var(--ease);
+    }
+    .chip[aria-pressed="true"] { background: var(--pad-pressed); border-color: var(--line-strong); color: var(--ink); }
+    @media (hover: hover) {
+      .chip:hover { background: var(--pad-hover); color: var(--ink); transition-duration: 0s; }
+      .chip[aria-pressed="true"]:hover { background: linear-gradient(var(--pad-hover), var(--pad-hover)), var(--pad-pressed); }
+    }
+    @media (pointer: coarse) {
+      .chip {
+        min-block-size: var(--target-touch);
+        min-inline-size: var(--target-touch);
+      }
     }
 
-    .page-frame-body::after {
-      inset-block-end: 0;
-      margin-block-start: calc(-1 * var(--page-frame-fade));
-      background: linear-gradient(transparent, var(--body));
-      animation-direction: reverse;
-      animation-range: max(0%, calc(100% - var(--page-frame-fade))) 100%;
+    /* свод 5.20, 1.3, 1.4 (Clientomic B110, B111): плитка. Нажимаемая (ссылка, кнопка, data-clickable) отвечает только рамкой -
+       свой ярус line.hover (скачок светлоты 0,18-0,19 от line); без тени, сдвига, масштаба и смены фона. Плитка, которая уже
+       показывает всё, не нажимается: без руки и наведения. */
+    .tile { display: block; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--body); color: inherit; text-decoration: none; }
+    :is(a.tile, button.tile, .tile[data-clickable]) { cursor: pointer; transition: border-color var(--d-hover) var(--ease); }
+    @media (hover: hover) { :is(a.tile, button.tile, .tile[data-clickable]):hover { border-color: var(--line-hover); transition-duration: 0s; } }
+
+    /* свод 2.8 (Clientomic C76; Сергей 16.10: "сливается", "почему такое белое"): подсказка - поверхность всплывающего с линией
+       и тенью, без стрелки, не инверсия; текст 12, отступы 8 / 4, ширина до 280. Время - tooltip.open / skip, уход - motion.exit. */
+    .tip {
+      max-width: var(--tooltip-max-width); padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-popover); color: var(--ink); font: 400 12px/18px var(--sans);
     }
 
-    /* Keep the scrollport's 2px inset focus ring clear of the fades. */
-    :where(:root:not([data-focus-input="pointer"])) .page-frame-body:focus:where(:not([data-scroll-focus-hidden]))::before { clip-path: inset(2px 2px 0); }
-    :where(:root:not([data-focus-input="pointer"])) .page-frame-body:focus:where(:not([data-scroll-focus-hidden]))::after { clip-path: inset(0 2px 2px); }
+    /* свод 12.17 (Clientomic C25, A30): знак завершения - круг 16 (сделано, опубликовано - факт), отдельный от квадратного
+       чекбокса выбора 14 / радиус 3. Пусто - кольцо 1,5 line.field; сделано - плита ink с галочкой body; частично - кольцо
+       warning. The button around the glyph supplies the pointer or touch target. */
+    .done-mark {
+      display: inline-grid; place-items: center; flex: none;
+      width: var(--checkbox-completion-size); height: var(--checkbox-completion-size); border-radius: 50%;
+      border: var(--checkbox-completion-ring) solid var(--line-field); background: transparent; color: var(--body);
+    }
+    .done-mark > svg { width: 10px; height: 10px; visibility: hidden; }
+    .done-mark[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
+    .done-mark[aria-checked="true"] > svg { visibility: visible; }
+    .done-mark[aria-checked="mixed"] { border-color: var(--warning); }
 
+    /* свод 10.12, 2.3 (Clientomic B136, Сергей одобрил 20.04.2026): разделитель панелей. Покой - линия 1 line без ручки; под
+       указателем, в фокусе и при перетаскивании (.is-dragging) - линия 2 line.strong, её рисует ::before - панели не двигаются;
+       зона захвата 32 по центру линии. Пилюля свёртки 24 (зона 40) в середине появляется только прозрачностью, рамка пилюли
+       под указателем - line.hover. Свёрнутая панель держит кнопку раскрытия всегда видимой, 8 внутри края (.divider-expand). */
+    .divider { position: relative; flex: none; align-self: stretch; width: var(--divider-line); background: var(--line); cursor: col-resize; touch-action: none; }
+    .divider::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc((var(--divider-line) - var(--divider-hit)) / 2); inline-size: var(--divider-hit); }
+    .divider::before {
+      content: ""; position: absolute; inset-block: 0; inset-inline-start: calc((var(--divider-line) - var(--divider-hover-line)) / 2); z-index: 1; inline-size: var(--divider-hover-line);
+      background: transparent; pointer-events: none; transition: background-color var(--d-hover) var(--ease);
+    }
+    :where(:scope:root:not([data-focus-input="pointer"])) .divider:focus-visible::before,
+    :where(:scope:root[data-focus-input="keyboard"]) .divider:focus::before,
+    .divider.is-dragging::before { background: var(--line-strong); }
+    .divider-pill {
+      position: absolute; inset-block-start: 50%; inset-inline-start: calc((var(--divider-line) - var(--divider-pill-hit)) / 2); z-index: 2;
+      inline-size: var(--divider-pill-hit); block-size: var(--divider-pill-hit); transform: translateY(-50%); display: grid; place-items: center;
+      opacity: 0; pointer-events: none; transition: opacity var(--d-hover) var(--ease);
+    }
+    .divider-pill > button {
+      width: var(--divider-pill); height: var(--divider-pill); padding: 0; display: grid; place-items: center;
+      border: 1px solid var(--line-control); border-radius: 999px; background: var(--body); color: var(--ink-2); cursor: pointer;
+    }
+    .divider-pill:focus-within { opacity: 1; pointer-events: auto; }
+    @media (hover: hover) {
+      .divider:hover::before { background: var(--line-strong); transition-duration: 0s; }
+      .divider:hover .divider-pill { opacity: 1; pointer-events: auto; transition-duration: 0s; }
+      .divider-pill > button:hover { border-color: var(--line-hover); color: var(--ink); }
+    }
+    .divider-expand { position: absolute; inset-block-start: 50%; inset-inline-start: var(--divider-expand-inset); z-index: 2; transform: translateY(-50%); }
+    @media (pointer: coarse) {
+      .divider-pill {
+        --divider-pill-hit: var(--target-touch);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .divider-pill > button::before { content: ""; position: absolute; inset: 0; }
+      button.divider-expand {
+        min-block-size: var(--target-touch);
+        min-inline-size: var(--target-touch);
+      }
+    }
+
+    td.q { color: var(--ink-2); }                        /* второстепенные значения строки тише имени и числа */
+    /* ───────────── T: таблица в рамке ───────────── */
+    .frame {                                           /* свод 6.1 (T1): радиус 10, содержимое обрезано; линию рамки рисуют крайние клетки */
+      border-radius: 10px;                             /* (так закреплённая шапка уносит с собой скругление верхних углов) */
+      overflow: clip;                                  /* T8: только обрезает - clip, не hidden: закреп шапки держится за страницу */
+    }
+    /* свод 4.1, 4.10, 4.11 (T7, T8, раунд 5): широкая таблица - шапка отдельной коробкой, липнет к странице под вкладками; тело прокручивается
+       только вбок, шапка едет вбок вместе с ним (синхронная прокрутка - приём AG Grid, TanStack Table). Так шапка видна,
+       пока видна хоть одна строка: липкая th внутри блока с overflow-x держится за этот блок, а не за страницу.
+       Рамку рисуют шапка (верх, бока, скругление 10) и тело (бока, низ); маска справа - 56 по умолчанию (свод 4.10, спор 19; у рейтинга ЭА принят вариант 32 - остаётся вариантом примитива) - на внутренних узлах, не на рамке. */
+    .frame.xs { border-radius: 0; overflow: visible; }
+    /* свод 4.1 (T7; Сергей 20.11: "линии идут длиннее чем скругление углов... видны данные таблиц в тех же углах"): закреплённая шапка -
+       прямоугольная подложка цвета поверхности, на ней скруглённая рамка. За скруглением угла - поверхность: ни строки,
+       ни боковые линии тела в углах не видны, линия рамки кончается там, где начинается скругление. */
+    .xs-head {
+      position: sticky; inset-block-start: calc(var(--pin-top) + var(--pin-h)); z-index: 11;   /* свод 4.1, 4.2 (T7): вплотную под закрепом, под ним (20) */
+      background: var(--body); padding: 1px 1px 0;
+    }
+    .xs-head::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: var(--fill); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0;
+    }
+    .xs-hscroll { position: relative; overflow: hidden; border-radius: 9px 9px 0 0; }
+    .xs-body { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: clip; }
+    .frame.xs.more-right :is(.xs-hscroll, .xs-bscroll) {                 /* свод 4.10 (T8): маска 56 справа, пока там есть колонки: буква не режется краем */
+      mask-image: linear-gradient(var(--table-scroll-end, to right), var(--ink) calc(100% - 56px), transparent);
+    }
+    .frame.xs:dir(rtl) { --table-scroll-end: to left; --table-pin-shadow-x: 1px; }
+    .frame.xs thead th { position: static; inset-block-start: auto; background: var(--fill); }
+    .frame.xs thead th::before { content: none; }
+    .frame.xs tr > :first-child, .frame.xs tr > :last-child { border-inline: 0; }
+    .frame.xs tbody tr:last-child > * { border-bottom: 0; }
+    .frame.xs .pin-col tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+    .frame.xs .pin-col thead tr > :first-child { background: var(--fill); }
+    .frame.xs.scrolled-x .pin-col tr > :first-child { box-shadow: inset var(--table-pin-shadow-x, -1px) 0 0 var(--line-strong); }  /* свод 4.10: шов - только когда уехали */
+    .xs-head::after {                                                     /* свод 4.6 (S2): мягкий уход 12 под закреплённой шапкой - только над строками: */
+      content: ""; position: absolute; inset-inline: 1px; inset-block-start: 100%; height: 12px;   /* боковые линии рамки фейд не закрывает */
+      background: linear-gradient(var(--body), transparent); pointer-events: none; opacity: 0;
+      transition: opacity var(--d-hover) var(--ease);
+    }
+    .frame.xs.is-stuck .xs-head::after { opacity: 1; }
+    .frame.xs.is-stuck.grp-under .xs-head::after { opacity: 0; }   /* S2: над строкой группы фейд не рисует полосу (base.js stuck) */
+    table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }  /* T12, свод 6.10: фиксированная раскладка - ширины колонок не дёргаются при сортировке, фильтре, на вкладках */
+    th, td {
+      height: var(--row); padding: 0 12px;            /* T3: 12 по горизонтали */
+      text-align: start; white-space: nowrap;          /* T6: одна запись - одна строка */
+      border-bottom: 1px solid var(--line);
+      background: var(--body);
+      transition: background-color var(--d-hover) var(--ease);   /* T4: подсветка за 150 */
+    }
+    th:first-child, td:first-child { padding-inline-start: 16px; }     /* T3: у первой 16 */
+    th:last-child, td:last-child { padding-inline-end: 16px; }      /* T3: у последней 16 */
+    thead th {
+      height: var(--head); background: var(--fill);   /* T1: шапка на fill; T7: фон непрозрачный */
+      font: 500 12px/18px var(--sans); color: var(--ink-3);
+      position: sticky; inset-block-start: calc(var(--pin-top) + var(--pin-h)); z-index: 11;  /* T7: вплотную под закрепом */
+    }
+    /* свод 6.1 (T1): рамка клетками - бока у крайних, низ у последней строки, верх и скругление у шапки (::before) */
+    .frame tr > :first-child { border-inline-start: 1px solid var(--line); }
+    .frame tr > :last-child { border-inline-end: 1px solid var(--line); }
+    .frame tbody tr:last-child > :first-child { border-end-start-radius: 10px; }
+    .frame tbody tr:last-child > :last-child { border-end-end-radius: 10px; }
+    .frame thead th { background: var(--body); }   /* под скруглением - цвет страницы, щель не просвечивает */
+    .frame thead th::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: var(--fill); border-top: 1px solid var(--line);
+    }
+    .frame thead tr > th:first-child { border-inline-start: 1px solid transparent; }   /* тот же 1 px, что у клеток тела: текст на одной оси */
+    .frame thead tr > th:last-child { border-inline-end: 1px solid transparent; }
+    .frame thead th:first-child::before { inset-inline-start: -1px; border-inline-start: 1px solid var(--line); border-start-start-radius: 10px; }
+    .frame thead th:last-child::before { inset-inline-end: -1px; border-inline-end: 1px solid var(--line); border-start-end-radius: 10px; }
+    /* свод 6.2, 6.3 (T2; слово Сергея: "цифры по левому краю") */
+    .r { text-align: end; }
+    td.r, td.n { font: 500 13px/20px var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; } /* свод 6.3, 9.5 (T5, F1) */
+    td.none { font-family: var(--sans); font-weight: 400; color: var(--ink-3); }   /* свод 6.14 (T10): тихое "—" в плотной таблице, причина при наведении */
+    td { overflow: hidden; text-overflow: ellipsis; }             /* свод 6.8 (T6): длинное - многоточием, полный текст в title; "имя берёт остаток" снято - спор 2, свод 6.6: имя и первое число - соседи, остаток - пустым хвостом */
+    th.r .sort { position: relative; }
+    th.r .sort svg { position: absolute; inset-inline-start: 100%; margin-inline-start: 4px; }     /* T11: стрелка после подписи; подпись держит правый край чисел */
+
+    tr.grp > td { background: var(--fill); font-weight: 600; color: var(--ink); }
+    @media (hover: hover) { tbody tr:not(.grp):hover > td { background: var(--fill-hover); } }   /* T4: на всю ширину рамки */
+    @media (hover: hover) { tbody tr.empty:hover > td { background-color: var(--body); } }
+    tr.grp > th {                                               /* T9: группа - строка на fill, 13/600 ink */
+      background: var(--fill); font: 600 13px/20px var(--sans); color: var(--ink); height: var(--row);
+      position: static;
+    }
+    tr.grp > th .in { position: sticky; inset-inline-start: 16px; display: inline-flex; gap: 8px; }
+    tr.grp > th .num { font-weight: 400; font-size: 12px; color: var(--ink-3); }
+    /* T11: сортировка; стрелка 14 - после имени колонки везде */
+    .sort { display: inline-flex; align-items: center; gap: 4px; height: var(--head); color: inherit; font: inherit; white-space: nowrap; }
+    .sort svg { width: 14px; height: 14px; opacity: 0; transition: opacity var(--d-hover) var(--ease), transform var(--d-hover) var(--ease); }
+    th[aria-sort] .sort svg { opacity: 1; }
+    th[aria-sort="ascending"] .sort svg { transform: rotate(180deg); }
+    @media (hover: hover) { .sort:hover { color: var(--ink); } }
+    .sort:focus-visible { outline-offset: -2px; border-radius: 6px; }   /* L5: рамка таблицы режет внешнее кольцо */
+    /* свод 4.6 (S2) под закреплённой шапкой таблицы: фейд 12, только пока шапка стоит */
+    thead th::after {
+      content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(100% + 1px); height: 12px;
+      background: linear-gradient(var(--body), transparent); pointer-events: none; opacity: 0;
+      transition: opacity var(--d-hover) var(--ease);
+    }
+    table.is-stuck thead th::after { opacity: 1; }
+    .frame.small { width: max-content; min-width: min(280px, 100%); max-width: min(560px, 100%); }  /* свод 6.7 (W2): малый блок - по содержимому */
+    .frame.small table { table-layout: auto; }                    /* свод 6.6: статичная таблица - ширины по содержимому, остаток - пустым хвостом (спор 2) */
+    /* FLIP-перестановка строк (M1, M2): только transform */
+    tr.moving { transition: transform var(--d-move) var(--ease); }
+
+    /* M9: immediate hover, animated return. */
+    @media (hover: hover) {
+      :is(.lrow, .disc-head, .sort):hover, tbody tr:hover > td { transition-duration: 0s; }
+    }
+
+    @media (max-width: 1023px) {
+      :scope { --gutter: 16px; }
+      /* The language's compact shell is full bleed, including phones <= 640px (ЗАКОН 3.1, RULES 5.3).
+         Below 1024 the document scrolls, not a box inside the frame: phone browser bars collapse and native momentum stays
+         (corp RULES.md, dispute 50, 24.11.2026). The head stays pinned at the top of the viewport. */
+      :where(:scope):root:has(.page-frame),
+      :root[data-ed-scope] body:has(.page-frame) { overflow: visible; }
+      .page-frame {
+        --page-frame-gap: 0px;
+        --page-frame-radius: 0px;
+        position: static;
+        block-size: auto;
+        min-block-size: 100dvh;
+        display: block;
+        overflow: visible;
+        border: 0;
+      }
+      .page-frame-head { position: sticky; inset-block-start: 0; z-index: 12; }
+      .page-frame-body { overflow: visible; }
+      .page-frame-body::before,
+      .page-frame-body::after { content: none; }
+    }
+
+    @media (max-width: 767px) {
+      .row-small { gap: 24px; }
+    }
+    @media (max-width: 767px), (pointer: coarse) {
+      :scope { --row: var(--row-h-relaxed); }
+    }
+
+    /* 5.7: action menus and select lists share the floating surface and its inset. */
+    .energy-menu-surface {
+      border-radius: var(--menu-radius);
+      padding: var(--menu-inset);
+      box-shadow: var(--shadow-popover);
+    }
+    .energy-menu-surface[data-menu="actions"] {
+      min-inline-size: min(var(--menu-min-width), var(--menu-available-width, 100%));
+    }
+    .energy-menu-item { border-radius: var(--menu-item-radius); }
+
+    /* An explicit shared fade overlay replaces the legacy page-frame edges. */
+    .page-frame-body[data-ed-fade-scrollport]::before,
+    .page-frame-body[data-ed-fade-scrollport]::after { content: none; }
   }
 
-  /* ───── свод 4.2 (S1): закреп - один блок (вкладки + фильтры) ───── */
-  .pin {
-    position: sticky; inset-block-start: var(--pin-top); z-index: 20;            /* выше шапок внутренних блоков (11-12): они уходят ПОД вкладки */
-    background: var(--body);                        /* свод 4.2: непрозрачный */
-    margin-top: 24px;                               /* P2: шапка - 24 до первого раздела */
-  }
-  .pin::after {                                     /* свод 4.6 (S2): мягкий уход 12 под закрепом */
-    content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; height: 12px;
-    background: linear-gradient(var(--body), transparent);
-    pointer-events: none; opacity: 0;
-    transition: opacity var(--d-hover) var(--ease);
-  }
-  .pin.is-stuck::after { opacity: 1; }
+  /* ───── свод 3.7, 4.13, 4.14, 6.41: окно прокрутки (1.66.0, CORP-745) ─────
+     One primitive for every scroll window, so the rule lives here and not in each product.
+     - Block axis: the gutter is held always (scrollbar-gutter: stable; centred content - data-ed-gutter="both-edges"),
+       so the bar's arrival or the thumb's growth moves nothing.
+     - Inline axis: the native bar takes no height. scroll-window.js puts a rail of the language's own on the window's
+       bottom edge (on the shelf line with --ed-scroll-shelf) and hides the native bar only once the rail is there
+       (data-ed-rail). The rail follows scrollLeft and never handles the wheel: it lies inside the scrollport, so the
+       wheel and the finger scroll the window natively.
+     - The thumb: 6, 8 under the pointer, seen on hover and while scrolling (.is-scrolling); Firefox - thin.
+     Classes the language had before the primitive are windows here too: their behaviour has one source. */
 
-  /* ───── свод 13.2, 13.3, 2.1 (D): раскрытие - один элемент ───── */
-  .disc-head {
-    height: var(--row); display: flex; align-items: center; gap: 8px;
-    padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px);   /* L1: плашка выходит на 8 с обеих сторон */
-    border-radius: 6px; text-align: start;
-    transition: background-color var(--d-hover) var(--ease);
+  /* Window: the language's scroll windows take their axis and gutter from here (zero specificity, a component's own
+     state such as a fluid page or a windowed table still overrides). */
+  :where(.ed-scroll, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-table-column-list,
+    .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body) {
+    overflow: hidden auto;
+    scrollbar-gutter: stable;
   }
-  @media (hover: hover) { .disc-head:hover { background: var(--pad-hover); } }                     /* свод 13.2 (D1): щёлкается вся строка */
-  .disc-head .chev { width: 16px; height: 16px; flex: none; color: var(--ink-2);
-    transition: transform var(--d-hover) var(--ease); }                  /* свод 2.1 (D3): стрелка 90° за 150 */
-  .disc[data-open="true"] > .disc-head .chev { transform: rotate(90deg); }
-  .disc-head .name { font: 600 15px/22px var(--sans); white-space: nowrap; }
-  .disc-head .cnt { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
-  .disc-body {                                                           /* M6: grid 0fr -> 1fr - основной приём */
-    display: grid; grid-template-rows: 0fr; visibility: hidden;
-    transition: grid-template-rows var(--d-close) var(--ease-exit),
-                visibility 0s linear var(--d-close);                     /* свод 2.1 (D3): закрытие 160, кривая ухода */
+  :where(.ed-scroll[data-ed-scroll="inline"], .xs-bscroll:where([data-ed-scope], [data-ed-scope] *)) {
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-gutter: auto;
   }
-  .disc[data-open="true"] > .disc-body {
-    grid-template-rows: 1fr; visibility: visible;
-    transition: grid-template-rows var(--d-open) var(--ease), visibility 0s;  /* свод 2.1 (D3): открытие 220 */
+  :where(.ed-scroll[data-ed-scroll="both"]) {
+    overflow: auto;
+    overscroll-behavior-inline: contain;
   }
-  .disc-body > div { min-height: 0; overflow-y: clip; }
-  .disc-list { padding-inline-start: 24px; padding-bottom: 8px; }                /* свод 13.3 (D2): край содержимого = край имени; арифметика: вынос -8, отступ 8, стрелка 16, зазор 8 -> +24 от колонки */
-  .disc-list li { height: var(--row); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
-  .disc-list li:last-child { border-bottom: 0; }
-  .disc-list .what { white-space: nowrap; }
-  .disc-list .why { color: var(--ink-2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .disc-list .when { color: var(--ink-3); white-space: nowrap; }         /* L4: дата справа в той же строке */
+  :where(.ed-scroll[data-ed-gutter="both-edges"]) { scrollbar-gutter: stable both-edges; }
 
-  /* ───────────── L: список с плашками ───────────── */
-  .list li { border-bottom: 1px solid var(--line); }
-  .list li:last-child { border-bottom: 0; }
-  .lrow {
-    width: calc(100% + 16px); margin-inline: -8px;             /* L1: вынос 8 поровну с обеих сторон */
-    padding-inline: 8px;                                       /* L2: 8 = 8; текст на оси заголовка */
-    height: var(--row); display: flex; align-items: center; gap: 8px; border-radius: 6px; text-align: start;
-    transition: background-color var(--d-hover) var(--ease);
+  /* Keep the focus outline and the focused content visible through the scroll edge. */
+  .ed-scroll[data-ed-inline-mask]:not(:focus-visible, :has(:focus-visible)) {
+    mask-image: linear-gradient(
+      var(--ed-scroll-fade-direction, to right),
+      color-mix(in srgb, black, transparent calc(var(--ed-scroll-fade-start) * 100%)),
+      black var(--ed-scroll-fade-width),
+      black calc(100% - var(--ed-scroll-fade-width)),
+      color-mix(in srgb, black, transparent calc(var(--ed-scroll-fade-end) * 100%))
+    );
   }
-  @media (hover: hover) { .lrow:hover { background: var(--pad-hover); } }
-  .lrow[aria-current="true"] { background: var(--pad-pressed); }
-  /* свод 1.14, 8.3 (Clientomic C11, 1.16.0): наведение на выбранное - свой шаг поверх плашки "нажато", а не та же плашка */
-  @media (hover: hover) { .lrow[aria-current="true"]:hover { background: linear-gradient(var(--pad-hover), var(--pad-hover)), var(--pad-pressed); } }
-  .lrow .nm { white-space: nowrap; }
-  .lrow .dom { color: var(--ink-2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lrow .dt { color: var(--ink-3); white-space: nowrap; margin-inline-start: 16px; }      /* L4: дата справа, не ближе 24 к соседу */
-  .list li.none { height: var(--row); display: flex; align-items: center; color: var(--ink-3); border-bottom: 0; }
+  .ed-scroll[data-ed-inline-mask]:dir(rtl) { --ed-scroll-fade-direction: to left; }
 
-  /* свод 8.1, 8.2 (L5), 4.13 (S5): keyboard focus and scrollbars. */
-  :focus-visible,
-  :where(:root[data-focus-input="keyboard"]) :focus { outline: 2px solid var(--ed-focus-color, var(--ink)); outline-offset: -2px; }  /* свод 8.1, 8.2 (L5, спор 22): кольцо 2 ink внутри элемента - его не режет лента вкладок, рамка таблицы, край карточки */
-  /* Suppress the native heuristic and consumer outlines after pointer input. */
-  :root[data-focus-input="pointer"] :focus,
-  [tabindex="-1"]:focus,
-  [data-scroll-focus-hidden]:focus { outline: none !important; }
-  /* offset -2 при толщине 2: кольцо занимает внешние 2 px самого элемента; у поля оно ложится на рамку 1 и не выходит наружу */
+  /* A table scrolls sideways; a windowed table (data-ed-window) also scrolls down and keeps the gutter. */
+  :where(.ed-table-scroll) {
+    --ed-scroll-shelf: var(--ed-table-foot, 0px);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  :where([data-ed-window] .ed-table-scroll) { scrollbar-gutter: stable; }
 
-  /* ───── свод 4.13, 4.14 (S5): полоса прокрутки ─────
-     Chrome и Safari - ::-webkit-scrollbar (жёлоб --scrollbar-track-width 10: ползунок --scrollbar-thumb-width 6 в покое,
-     --scrollbar-thumb-hover-width 8 под указателем; рамка прозрачная, (жёлоб - ползунок) / 2);
-     Firefox - scrollbar-width: thin (точной ширины у Firefox нет: значения только auto | thin | none). В Chrome 121+ scrollbar-color отключает ::-webkit-scrollbar, поэтому стандартные
-     свойства - только там, где псевдоэлементов нет. Ползунок виден под указателем и при прокрутке (.is-scrolling). */
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar { width: var(--scrollbar-track-width); height: var(--scrollbar-track-width); background: transparent; }
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar-track { background: transparent; }
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar-corner { background: transparent; }
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar-thumb {
+  /* Thumb: Chrome and Safari draw ::-webkit-scrollbar (gutter --scrollbar-track-width 10, thumb --scrollbar-thumb-width
+     6 at rest and --scrollbar-thumb-hover-width 8 under the pointer on a transparent border (gutter - thumb) / 2);
+     Firefox takes scrollbar-width: thin (it has only auto | thin | none). Chrome 121+ drops ::-webkit-scrollbar once
+     scrollbar-color is set, so the standard properties stand only where the pseudo-elements do not exist. */
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar { width: var(--scrollbar-track-width); height: var(--scrollbar-track-width); background: transparent; }
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar-track { background: transparent; }
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar-corner { background: transparent; }
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar-thumb {
     background-color: transparent; background-clip: padding-box;
     border: calc((var(--scrollbar-track-width) - var(--scrollbar-thumb-width)) / 2) solid transparent;
     border-radius: 999px; min-height: 32px; min-width: 32px;
   }
-  :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list).is-scrolling::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
-  @media (hover: hover) { :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list):hover::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); } }
-  @media (hover: hover) { :is(html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list)::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); border-width: calc((var(--scrollbar-track-width) - var(--scrollbar-thumb-hover-width)) / 2); } }
-  .card::-webkit-scrollbar-track:vertical { margin-block: 10px; }             /* не заходит в скруглённые углы карточки */
+  :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body).is-scrolling::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
+  @media (hover: hover) { :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body):hover::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); } }
+  @media (hover: hover) { :is(html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body)::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); border-width: calc((var(--scrollbar-track-width) - var(--scrollbar-thumb-hover-width)) / 2); } }
+  .card:where([data-ed-scope], [data-ed-scope] *)::-webkit-scrollbar-track:vertical { margin-block: 10px; }             /* не заходит в скруглённые углы карточки */
   /* S5: широкая таблица прокручивается только вбок (шапка - отдельной коробкой над телом), дорожка - под строками */
-  .xs-bscroll::-webkit-scrollbar-track:horizontal { margin-inline: 4px; }
+  .xs-bscroll:where([data-ed-scope], [data-ed-scope] *)::-webkit-scrollbar-track:horizontal { margin-inline: 4px; }
   @supports not selector(::-webkit-scrollbar) {
-    html, .card, .xs-bscroll, .ed-table-scroll, .ed-table-column-list { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    html:where([data-ed-scope]), .ed-scroll, .card:where([data-ed-scope], [data-ed-scope] *), .xs-bscroll:where([data-ed-scope], [data-ed-scope] *), .ed-table-scroll, .ed-table-column-list, .ed-page-scroll, .ed-side-pane-body, .ed-app-sidebar-nav, .ed-nav-pane-list, .ed-tab-overflow-menu, .page-frame-body:where([data-ed-scope], [data-ed-scope] *), .ed-dialog-body { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
   }
 
-  /* ───── свод 7.1, 7.5, 7.6 (решение data-state-skeleton-motion, 1.15.0): заглушка ─────
-     Серым - только данные внутри настоящего каркаса (7.3). Полоса стоит спокойно: без перелива, мерцания и каскада.
-     .skel-swap кладёт заглушку и содержимое в одну клетку сетки: геометрия не меняется, заглушка растворяется за 150.
-     Готовность - класс .is-ready на .skel-swap; при "уменьшить движение" смена мгновенная (свод 2.6). */
-  .skel { display: block; background: var(--fill); border-radius: var(--radius-s); }
-  .skel-swap { display: grid; }
-  .skel-swap > * { grid-area: 1 / 1; min-width: 0; }
-  .skel-swap > .skel-ph { z-index: 1; pointer-events: none; transition: opacity var(--t-exit) var(--ease-exit); }
-  .skel-swap.is-ready > .skel-ph { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .skel-swap > .skel-ph { transition: none; } }
-
-  /* ───── 1.16.0: опыт Clientomic (corp/teams/design/research/2026-11-25-clientomic) ───── */
-  /* свод 1.12, 8.3, 1.14 (Clientomic C23, A24): чип фильтра. Выкл - тихий контур line.control и ink.2; вкл - плашка
-     "нажато", рамка line.strong и ink - три признака, не одна серая заливка. Наведение на включённый - шаг поверх плашки. */
-  button:where(.chip, .tile) { font: inherit; color: inherit; background: none; margin: 0; cursor: pointer; text-align: start; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
-    border: 1px solid var(--line-control); border-radius: var(--radius-s);
-    background: transparent; color: var(--ink-2); font: 500 13px/18px var(--sans); white-space: nowrap; cursor: pointer;
-    transition: background-color var(--d-hover) var(--ease), border-color var(--d-hover) var(--ease), color var(--d-hover) var(--ease);
+  /* Rail: the inline bar of the language. Windows whose script draws the rail (the sideways .ed-scroll, the table) hide
+     the native bar from the first paint, so the rail's arrival moves nothing; another window hides it once the rail
+     stands (data-ed-rail) and keeps the native bar without the script. */
+  :is(.ed-scroll[data-ed-scroll], .ed-table-scroll, [data-ed-rail])::-webkit-scrollbar:horizontal { height: 0; }
+  @supports not selector(::-webkit-scrollbar) {
+    /* scrollbar-width hides both axes; scroll-rail.js marks only a window that never scrolls down. */
+    :is(.ed-scroll[data-ed-scroll="inline"], [data-ed-rail]) { scrollbar-width: none; }
   }
-  .chip[aria-pressed="true"] { background: var(--pad-pressed); border-color: var(--line-strong); color: var(--ink); }
+  .ed-scroll-rail {
+    position: sticky;
+    inset-inline-start: 0;
+    inset-block-end: var(--ed-scroll-shelf, 0px);
+    z-index: var(--z-sticky);
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--scrollbar-track-width);
+    margin-block-start: calc(-1 * var(--scrollbar-track-width));
+    padding-inline: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-base) var(--ease-out);
+  }
+  :not([data-ed-rail-overflow]) > .ed-scroll-rail { visibility: hidden; }
+  .is-scrolling > .ed-scroll-rail,
+  [data-ed-rail-drag] > .ed-scroll-rail { opacity: 1; }
   @media (hover: hover) {
-    .chip:hover { background: var(--pad-hover); color: var(--ink); transition-duration: 0s; }
-    .chip[aria-pressed="true"]:hover { background: linear-gradient(var(--pad-hover), var(--pad-hover)), var(--pad-pressed); }
+    [data-ed-rail]:hover > .ed-scroll-rail { opacity: 1; }
   }
-  @media (pointer: coarse) {
-    .chip {
-      min-block-size: var(--target-touch);
-      min-inline-size: var(--target-touch);
-    }
+  .ed-scroll-rail-thumb {
+    box-sizing: border-box;
+    display: block;
+    inline-size: var(--ed-rail-thumb-size, 0px);
+    block-size: 100%;
+    border: calc((var(--scrollbar-track-width) - var(--scrollbar-thumb-width)) / 2) solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+    transform: translateX(var(--ed-rail-thumb-offset, 0px));
+    pointer-events: auto;
+    touch-action: none;
   }
-
-  /* свод 5.20, 1.3, 1.4 (Clientomic B110, B111): плитка. Нажимаемая (ссылка, кнопка, data-clickable) отвечает только рамкой -
-     свой ярус line.hover (скачок светлоты 0,18-0,19 от line); без тени, сдвига, масштаба и смены фона. Плитка, которая уже
-     показывает всё, не нажимается: без руки и наведения. */
-  .tile { display: block; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--body); color: inherit; text-decoration: none; }
-  :is(a.tile, button.tile, .tile[data-clickable]) { cursor: pointer; transition: border-color var(--d-hover) var(--ease); }
-  @media (hover: hover) { :is(a.tile, button.tile, .tile[data-clickable]):hover { border-color: var(--line-hover); transition-duration: 0s; } }
-
-  /* свод 2.8 (Clientomic C76; Сергей 16.10: "сливается", "почему такое белое"): подсказка - поверхность всплывающего с линией
-     и тенью, без стрелки, не инверсия; текст 12, отступы 8 / 4, ширина до 280. Время - tooltip.open / skip, уход - motion.exit. */
-  .tip {
-    max-width: var(--tooltip-max-width); padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow-popover); color: var(--ink); font: 400 12px/18px var(--sans);
-  }
-
-  /* свод 12.17 (Clientomic C25, A30): знак завершения - круг 16 (сделано, опубликовано - факт), отдельный от квадратного
-     чекбокса выбора 14 / радиус 3. Пусто - кольцо 1,5 line.field; сделано - плита ink с галочкой body; частично - кольцо
-     warning. The button around the glyph supplies the pointer or touch target. */
-  .done-mark {
-    display: inline-grid; place-items: center; flex: none;
-    width: var(--checkbox-completion-size); height: var(--checkbox-completion-size); border-radius: 50%;
-    border: var(--checkbox-completion-ring) solid var(--line-field); background: transparent; color: var(--body);
-  }
-  .done-mark > svg { width: 10px; height: 10px; visibility: hidden; }
-  .done-mark[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
-  .done-mark[aria-checked="true"] > svg { visibility: visible; }
-  .done-mark[aria-checked="mixed"] { border-color: var(--warning); }
-
-  /* свод 10.12, 2.3 (Clientomic B136, Сергей одобрил 20.04.2026): разделитель панелей. Покой - линия 1 line без ручки; под
-     указателем, в фокусе и при перетаскивании (.is-dragging) - линия 2 line.strong, её рисует ::before - панели не двигаются;
-     зона захвата 32 по центру линии. Пилюля свёртки 24 (зона 40) в середине появляется только прозрачностью, рамка пилюли
-     под указателем - line.hover. Свёрнутая панель держит кнопку раскрытия всегда видимой, 8 внутри края (.divider-expand). */
-  .divider { position: relative; flex: none; align-self: stretch; width: var(--divider-line); background: var(--line); cursor: col-resize; touch-action: none; }
-  .divider::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc((var(--divider-line) - var(--divider-hit)) / 2); inline-size: var(--divider-hit); }
-  .divider::before {
-    content: ""; position: absolute; inset-block: 0; inset-inline-start: calc((var(--divider-line) - var(--divider-hover-line)) / 2); z-index: 1; inline-size: var(--divider-hover-line);
-    background: transparent; pointer-events: none; transition: background-color var(--d-hover) var(--ease);
-  }
-  :where(:root:not([data-focus-input="pointer"])) .divider:focus-visible::before,
-  :where(:root[data-focus-input="keyboard"]) .divider:focus::before,
-  .divider.is-dragging::before { background: var(--line-strong); }
-  .divider-pill {
-    position: absolute; inset-block-start: 50%; inset-inline-start: calc((var(--divider-line) - var(--divider-pill-hit)) / 2); z-index: 2;
-    inline-size: var(--divider-pill-hit); block-size: var(--divider-pill-hit); transform: translateY(-50%); display: grid; place-items: center;
-    opacity: 0; pointer-events: none; transition: opacity var(--d-hover) var(--ease);
-  }
-  .divider-pill > button {
-    width: var(--divider-pill); height: var(--divider-pill); padding: 0; display: grid; place-items: center;
-    border: 1px solid var(--line-control); border-radius: 999px; background: var(--body); color: var(--ink-2); cursor: pointer;
-  }
-  .divider-pill:focus-within { opacity: 1; pointer-events: auto; }
   @media (hover: hover) {
-    .divider:hover::before { background: var(--line-strong); transition-duration: 0s; }
-    .divider:hover .divider-pill { opacity: 1; pointer-events: auto; transition-duration: 0s; }
-    .divider-pill > button:hover { border-color: var(--line-hover); color: var(--ink); }
-  }
-  .divider-expand { position: absolute; inset-block-start: 50%; inset-inline-start: var(--divider-expand-inset); z-index: 2; transform: translateY(-50%); }
-  @media (pointer: coarse) {
-    .divider-pill {
-      --divider-pill-hit: var(--target-touch);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .divider-pill > button::before { content: ""; position: absolute; inset: 0; }
-    button.divider-expand {
-      min-block-size: var(--target-touch);
-      min-inline-size: var(--target-touch);
+    .ed-scroll-rail-thumb:hover,
+    [data-ed-rail-drag] .ed-scroll-rail-thumb {
+      background-color: var(--scroll-thumb-hover);
+      border-width: calc((var(--scrollbar-track-width) - var(--scrollbar-thumb-hover-width)) / 2);
     }
   }
-
-  td.q { color: var(--ink-2); }                        /* второстепенные значения строки тише имени и числа */
-  /* ───────────── T: таблица в рамке ───────────── */
-  .frame {                                           /* свод 6.1 (T1): радиус 10, содержимое обрезано; линию рамки рисуют крайние клетки */
-    border-radius: 10px;                             /* (так закреплённая шапка уносит с собой скругление верхних углов) */
-    overflow: clip;                                  /* T8: только обрезает - clip, не hidden: закреп шапки держится за страницу */
+  @media (prefers-reduced-motion: reduce) {
+    .ed-scroll-rail { transition: none; }
   }
-  /* свод 4.1, 4.10, 4.11 (T7, T8, раунд 5): широкая таблица - шапка отдельной коробкой, липнет к странице под вкладками; тело прокручивается
-     только вбок, шапка едет вбок вместе с ним (синхронная прокрутка - приём AG Grid, TanStack Table). Так шапка видна,
-     пока видна хоть одна строка: липкая th внутри блока с overflow-x держится за этот блок, а не за страницу.
-     Рамку рисуют шапка (верх, бока, скругление 10) и тело (бока, низ); маска справа - 56 по умолчанию (свод 4.10, спор 19; у рейтинга ЭА принят вариант 32 - остаётся вариантом примитива) - на внутренних узлах, не на рамке. */
-  .frame.xs { border-radius: 0; overflow: visible; }
-  /* свод 4.1 (T7; Сергей 20.11: "линии идут длиннее чем скругление углов... видны данные таблиц в тех же углах"): закреплённая шапка -
-     прямоугольная подложка цвета поверхности, на ней скруглённая рамка. За скруглением угла - поверхность: ни строки,
-     ни боковые линии тела в углах не видны, линия рамки кончается там, где начинается скругление. */
-  .xs-head {
-    position: sticky; inset-block-start: calc(var(--pin-top) + var(--pin-h)); z-index: 11;   /* свод 4.1, 4.2 (T7): вплотную под закрепом, под ним (20) */
-    background: var(--body); padding: 1px 1px 0;
+  @media (forced-colors: active) {
+    .ed-scroll-rail-thumb { background: CanvasText padding-box; }
   }
-  .xs-head::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: var(--fill); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0;
-  }
-  .xs-hscroll { position: relative; overflow: hidden; border-radius: 9px 9px 0 0; }
-  .xs-body { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: clip; }
-  .xs-bscroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
-  .frame.xs.more-right :is(.xs-hscroll, .xs-bscroll) {                 /* свод 4.10 (T8): маска 56 справа, пока там есть колонки: буква не режется краем */
-    mask-image: linear-gradient(var(--table-scroll-end, to right), var(--ink) calc(100% - 56px), transparent);
-  }
-  .frame.xs:dir(rtl) { --table-scroll-end: to left; --table-pin-shadow-x: 1px; }
-  .frame.xs thead th { position: static; inset-block-start: auto; background: var(--fill); }
-  .frame.xs thead th::before { content: none; }
-  .frame.xs tr > :first-child, .frame.xs tr > :last-child { border-inline: 0; }
-  .frame.xs tbody tr:last-child > * { border-bottom: 0; }
-  .frame.xs .pin-col tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
-  .frame.xs .pin-col thead tr > :first-child { background: var(--fill); }
-  .frame.xs.scrolled-x .pin-col tr > :first-child { box-shadow: inset var(--table-pin-shadow-x, -1px) 0 0 var(--line-strong); }  /* свод 4.10: шов - только когда уехали */
-  .xs-head::after {                                                     /* свод 4.6 (S2): мягкий уход 12 под закреплённой шапкой - только над строками: */
-    content: ""; position: absolute; inset-inline: 1px; inset-block-start: 100%; height: 12px;   /* боковые линии рамки фейд не закрывает */
-    background: linear-gradient(var(--body), transparent); pointer-events: none; opacity: 0;
-    transition: opacity var(--d-hover) var(--ease);
-  }
-  .frame.xs.is-stuck .xs-head::after { opacity: 1; }
-  .frame.xs.is-stuck.grp-under .xs-head::after { opacity: 0; }   /* S2: над строкой группы фейд не рисует полосу (base.js stuck) */
-  table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }  /* T12, свод 6.10: фиксированная раскладка - ширины колонок не дёргаются при сортировке, фильтре, на вкладках */
-  th, td {
-    height: var(--row); padding: 0 12px;            /* T3: 12 по горизонтали */
-    text-align: start; white-space: nowrap;          /* T6: одна запись - одна строка */
-    border-bottom: 1px solid var(--line);
-    background: var(--body);
-    transition: background-color var(--d-hover) var(--ease);   /* T4: подсветка за 150 */
-  }
-  th:first-child, td:first-child { padding-inline-start: 16px; }     /* T3: у первой 16 */
-  th:last-child, td:last-child { padding-inline-end: 16px; }      /* T3: у последней 16 */
-  thead th {
-    height: var(--head); background: var(--fill);   /* T1: шапка на fill; T7: фон непрозрачный */
-    font: 500 12px/18px var(--sans); color: var(--ink-3);
-    position: sticky; inset-block-start: calc(var(--pin-top) + var(--pin-h)); z-index: 11;  /* T7: вплотную под закрепом */
-  }
-  /* свод 6.1 (T1): рамка клетками - бока у крайних, низ у последней строки, верх и скругление у шапки (::before) */
-  .frame tr > :first-child { border-inline-start: 1px solid var(--line); }
-  .frame tr > :last-child { border-inline-end: 1px solid var(--line); }
-  .frame tbody tr:last-child > :first-child { border-end-start-radius: 10px; }
-  .frame tbody tr:last-child > :last-child { border-end-end-radius: 10px; }
-  .frame thead th { background: var(--body); }   /* под скруглением - цвет страницы, щель не просвечивает */
-  .frame thead th::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: var(--fill); border-top: 1px solid var(--line);
-  }
-  .frame thead tr > th:first-child { border-inline-start: 1px solid transparent; }   /* тот же 1 px, что у клеток тела: текст на одной оси */
-  .frame thead tr > th:last-child { border-inline-end: 1px solid transparent; }
-  .frame thead th:first-child::before { inset-inline-start: -1px; border-inline-start: 1px solid var(--line); border-start-start-radius: 10px; }
-  .frame thead th:last-child::before { inset-inline-end: -1px; border-inline-end: 1px solid var(--line); border-start-end-radius: 10px; }
-  /* свод 6.2, 6.3 (T2; слово Сергея: "цифры по левому краю") */
-  .r { text-align: end; }
-  td.r, td.n { font: 500 13px/20px var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; } /* свод 6.3, 9.5 (T5, F1) */
-  td.none { font-family: var(--sans); font-weight: 400; color: var(--ink-3); }   /* свод 6.14 (T10): тихое "—" в плотной таблице, причина при наведении */
-  td { overflow: hidden; text-overflow: ellipsis; }             /* свод 6.8 (T6): длинное - многоточием, полный текст в title; "имя берёт остаток" снято - спор 2, свод 6.6: имя и первое число - соседи, остаток - пустым хвостом */
-  th.r .sort { position: relative; }
-  th.r .sort svg { position: absolute; inset-inline-start: 100%; margin-inline-start: 4px; }     /* T11: стрелка после подписи; подпись держит правый край чисел */
-
-  tr.grp > td { background: var(--fill); font-weight: 600; color: var(--ink); }
-  @media (hover: hover) { tbody tr:not(.grp):hover > td { background: var(--fill-hover); } }   /* T4: на всю ширину рамки */
-  @media (hover: hover) { tbody tr.empty:hover > td { background-color: var(--body); } }
-  tr.grp > th {                                               /* T9: группа - строка на fill, 13/600 ink */
-    background: var(--fill); font: 600 13px/20px var(--sans); color: var(--ink); height: var(--row);
-    position: static;
-  }
-  tr.grp > th .in { position: sticky; inset-inline-start: 16px; display: inline-flex; gap: 8px; }
-  tr.grp > th .num { font-weight: 400; font-size: 12px; color: var(--ink-3); }
-  /* T11: сортировка; стрелка 14 - после имени колонки везде */
-  .sort { display: inline-flex; align-items: center; gap: 4px; height: var(--head); color: inherit; font: inherit; white-space: nowrap; }
-  .sort svg { width: 14px; height: 14px; opacity: 0; transition: opacity var(--d-hover) var(--ease), transform var(--d-hover) var(--ease); }
-  th[aria-sort] .sort svg { opacity: 1; }
-  th[aria-sort="ascending"] .sort svg { transform: rotate(180deg); }
-  @media (hover: hover) { .sort:hover { color: var(--ink); } }
-  .sort:focus-visible { outline-offset: -2px; border-radius: 6px; }   /* L5: рамка таблицы режет внешнее кольцо */
-  /* свод 4.6 (S2) под закреплённой шапкой таблицы: фейд 12, только пока шапка стоит */
-  thead th::after {
-    content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(100% + 1px); height: 12px;
-    background: linear-gradient(var(--body), transparent); pointer-events: none; opacity: 0;
-    transition: opacity var(--d-hover) var(--ease);
-  }
-  table.is-stuck thead th::after { opacity: 1; }
-  .frame.small { width: max-content; min-width: min(280px, 100%); max-width: min(560px, 100%); }  /* свод 6.7 (W2): малый блок - по содержимому */
-  .frame.small table { table-layout: auto; }                    /* свод 6.6: статичная таблица - ширины по содержимому, остаток - пустым хвостом (спор 2) */
-  /* FLIP-перестановка строк (M1, M2): только transform */
-  tr.moving { transition: transform var(--d-move) var(--ease); }
-
-  /* M9: immediate hover, animated return. */
-  @media (hover: hover) {
-    :is(.lrow, .disc-head, .sort):hover, tbody tr:hover > td { transition-duration: 0s; }
-  }
-
-  @media (max-width: 1023px) {
-    :root { --gutter: 16px; }
-    /* The language's compact shell is full bleed, including phones <= 640px (ЗАКОН 3.1, RULES 5.3).
-       Below 1024 the document scrolls, not a box inside the frame: phone browser bars collapse and native momentum stays
-       (corp RULES.md, dispute 50, 24.11.2026). The head stays pinned at the top of the viewport. */
-    :root:has(.page-frame),
-    body:has(.page-frame) { overflow: visible; }
-    .page-frame {
-      --page-frame-gap: 0px;
-      --page-frame-radius: 0px;
-      position: static;
-      block-size: auto;
-      min-block-size: 100dvh;
-      display: block;
-      overflow: visible;
-      border: 0;
-    }
-    .page-frame-head { position: sticky; inset-block-start: 0; z-index: 12; }
-    .page-frame-body { overflow: visible; }
-    .page-frame-body::before,
-    .page-frame-body::after { content: none; }
-  }
-
-  @media (max-width: 767px) {
-    .row-small { gap: 24px; }
-  }
-  @media (max-width: 767px), (pointer: coarse) {
-    :root { --row: var(--row-h-relaxed); }
-  }
-
-  /* 5.7: action menus and select lists share the floating surface and its inset. */
-  .energy-menu-surface {
-    border-radius: var(--menu-radius);
-    padding: var(--menu-inset);
-    box-shadow: var(--shadow-popover);
-  }
-  .energy-menu-surface[data-menu="actions"] {
-    min-inline-size: min(var(--menu-min-width), var(--menu-available-width, 100%));
-  }
-  .energy-menu-item { border-radius: var(--menu-item-radius); }
 
   /* Start the table's own scrollbar below its fixed heading. */
   .ed-table-scroll::-webkit-scrollbar-track:vertical { margin-block: var(--ed-table-head) var(--ed-table-foot); }
   .ed-table-column-list::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); }
 
-  /* An explicit shared fade overlay replaces the legacy page-frame edges. */
-  .page-frame-body[data-ed-fade-scrollport]::before,
-  .page-frame-body[data-ed-fade-scrollport]::after { content: none; }
+  /* Appearance belongs to the scroll window; axis, bounds and gutters are independent. */
+  .ed-scroll[data-scroll-appearance="inset"] {
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-inset);
+  }
+  .ed-scroll[data-scroll-appearance="ruled"] { border-block: var(--hairline) solid var(--line); }
 
   /* Rules 3.6, 4.13, 5.11, 5.17, 8.2, 8.3, 8.7 and 8.13. The select keeps its native form behavior. */
   select.ed-select {
@@ -539,7 +621,7 @@
     cursor: pointer;
   }
 
-  :where(:root:not([data-focus-input="pointer"])) select.ed-select:focus-visible {
+  :where(:scope:root:not([data-focus-input="pointer"])) select.ed-select:focus-visible {
     outline: var(--focus-width) solid var(--ink);
     outline-offset: calc(-1 * var(--focus-width));
   }
@@ -634,6 +716,7 @@
         margin-block: var(--sp-1);
         padding: var(--menu-inset);
         overflow: hidden auto;
+        scrollbar-gutter: stable;
         overscroll-behavior: contain;
         border: var(--hairline) solid var(--line);
         border-radius: var(--menu-radius);
@@ -654,7 +737,7 @@
       }
 
       /* Pointer events in an iframe cannot light-dismiss a picker in the parent document. */
-      :root:has(select.ed-select:open) iframe {
+      :where(:scope):root:has(select.ed-select:open) :where([data-ed-scope], [data-ed-scope] *) iframe {
         pointer-events: none;
       }
 
@@ -691,7 +774,8 @@
         outline: none;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
         font: var(--text-copy-13--font-weight) var(--text-copy-13)/var(--menu-row) var(--font-sans);
         transition: background-color var(--t-base) var(--ease-out);
       }
@@ -718,24 +802,24 @@
         }
       }
 
-      :where(:root:not([data-focus-input="pointer"])) select.ed-select option:focus-visible:not(:checked) {
+      :where(:scope:root:not([data-focus-input="pointer"])) select.ed-select option:focus-visible:not(:checked) {
         background-color: var(--pad-hover);
         transition-duration: 0s;
       }
 
-      :where(:root:not([data-focus-input="pointer"])) select.ed-select option:focus-visible,
-      :where(:root[data-focus-input="keyboard"]) select.ed-select option:focus {
+      :where(:scope:root:not([data-focus-input="pointer"])) select.ed-select option:focus-visible,
+      :where(:scope:root[data-focus-input="keyboard"]) select.ed-select option:focus {
         outline: var(--focus-width) solid var(--ink);
         outline-offset: calc(-1 * var(--focus-width));
       }
 
-      :where(:root[data-focus-input="keyboard"]) select.ed-select option:focus:not(:checked) {
+      :where(:scope:root[data-focus-input="keyboard"]) select.ed-select option:focus:not(:checked) {
         background-color: var(--pad-hover);
       }
 
       /* The full label is also readable when a keyboard user focuses a truncated option. */
-      :where(:root:not([data-focus-input="pointer"])) select.ed-select:open option[data-ed-overflow]:focus-visible,
-      :where(:root[data-focus-input="keyboard"]) select.ed-select:open option[data-ed-overflow]:focus {
+      :where(:scope:root:not([data-focus-input="pointer"])) select.ed-select:open option[data-ed-overflow]:focus-visible,
+      :where(:scope:root[data-focus-input="keyboard"]) select.ed-select:open option[data-ed-overflow]:focus {
         anchor-name: --ed-select-focused-option;
 
         &::after {
@@ -785,6 +869,21 @@
     select.ed-select::picker-icon {
       box-sizing: border-box;
       border-block-start: calc(var(--sp-2) - var(--hairline) * 2) solid currentColor;
+    }
+  }
+
+  select.ed-select[data-select-size="compact"] { min-block-size: var(--native-select-h-compact); }
+  select.ed-select[data-select-size="small"] { min-block-size: var(--native-select-h-small); }
+  select.ed-select[data-select-size="phone"] { min-block-size: var(--native-select-h-phone); }
+  @media (width < 48rem) {
+    select.ed-select:is([data-select-size="compact"], [data-select-size="small"]) {
+      min-block-size: var(--native-select-h-phone);
+    }
+  }
+  @media (pointer: coarse) {
+    select.ed-select[data-select-size] {
+      min-block-size: 2.75rem;
+      font-size: 1rem;
     }
   }
 
@@ -862,8 +961,9 @@
      sits in its row exactly where a raw <button> sat. Sources: SkaiSoft `.soft(variant, size)`, sulimko.com
      buttonVariants (five variants, sizes 28/32/40 from component.button), Polaris and Primer web components.
      Variants set five properties on the host; the control reads them, so a brand changes colours, never selectors. */
-  ed-button {
-    display: contents;
+  ed-button { display: contents; }
+
+  ed-button, [data-ed-button-native] {
     --ed-button-line: var(--line-control);
     --ed-button-fill: transparent;
     --ed-button-ink: var(--ink);
@@ -871,25 +971,25 @@
     --ed-button-pressed: var(--pad-pressed);
     --ed-button-hover-ink: var(--ed-button-ink);
   }
-  ed-button[variant="primary"] {
+  :is(ed-button[variant="primary"], [data-ed-button-variant="primary"]) {
     --ed-button-line: transparent;
     --ed-button-fill: var(--ink);
     --ed-button-ink: var(--body);
     --ed-button-hover: color-mix(in oklch, var(--ink) 85%, transparent);
     --ed-button-pressed: color-mix(in oklch, var(--ink) 75%, transparent);
   }
-  ed-button[variant="ghost"] {
+  :is(ed-button[variant="ghost"], [data-ed-button-variant="ghost"]) {
     --ed-button-line: transparent;
     --ed-button-ink: var(--ink-secondary);
     --ed-button-hover-ink: var(--ink);
   }
-  ed-button[variant="destructive"] {
+  :is(ed-button[variant="destructive"], [data-ed-button-variant="destructive"]) {
     --ed-button-line: var(--live);
     --ed-button-ink: var(--live-ink);
     --ed-button-hover: var(--live-wash);
     --ed-button-pressed: var(--live-wash);
   }
-  ed-button[variant="live"] {
+  :is(ed-button[variant="live"], [data-ed-button-variant="live"]) {
     --ed-button-line: var(--live);
     --ed-button-hover: var(--live-wash);
     --ed-button-pressed: var(--live-wash);
@@ -897,7 +997,7 @@
   /* Brand accent (1.42.0, opt-in): a product that owns a brand colour sets --brand and --brand-ink on its page and takes
      its filled button, round action and switch from the language (SuliMarket's lime). Without --brand the variant is the
      ink-filled primary, so nothing changes for a page that sets no brand. */
-  ed-button[variant="brand"] {
+  :is(ed-button[variant="brand"], [data-ed-button-variant="brand"]) {
     --ed-button-line: var(--brand, var(--ink));
     --ed-button-fill: var(--brand, var(--ink));
     --ed-button-ink: var(--brand-ink, var(--body));
@@ -905,49 +1005,123 @@
     --ed-button-pressed: color-mix(in oklch, var(--brand, var(--ink)) 84%, var(--brand-ink, var(--body)));
   }
 
-  ed-button > :is(button, a) {
-    display: inline-flex;
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])) {
+    display: var(--ed-button-display, inline-flex);
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
+    gap: var(--ed-button-gap, var(--sp-2));
     box-sizing: border-box;
-    min-block-size: var(--button-action);
+    max-inline-size: 100%;
+    block-size: var(--ed-button-block-size, auto);
+    min-block-size: var(--ed-button-height, var(--button-action));
     margin: 0;
-    padding-block: 0;
-    padding-inline: var(--sp-4);
-    border: var(--hairline) solid var(--ed-button-line);
-    border-radius: var(--radius);
-    background: var(--ed-button-fill);
-    color: var(--ed-button-ink);
-    font: var(--text-label-13--font-weight) var(--text-label-13)/var(--text-label-13--line-height) var(--font-sans);
-    text-decoration: none;
-    white-space: nowrap;
+    padding: var(--ed-button-padding, 0 var(--sp-4));
+    border-top: var(--ed-button-border-top, var(--ed-button-border, var(--hairline) solid var(--ed-button-line)));
+    border-right: var(--ed-button-border-right, var(--ed-button-border, var(--hairline) solid var(--ed-button-line)));
+    border-bottom: var(--ed-button-border-bottom, var(--ed-button-border, var(--hairline) solid var(--ed-button-line)));
+    border-left: var(--ed-button-border-left, var(--ed-button-border, var(--hairline) solid var(--ed-button-line)));
+    border-radius: var(--ed-button-state-radius, var(--ed-button-radius, var(--radius)));
+    background-color: var(--ed-button-background, var(--ed-button-fill));
+    background-image: var(--ed-button-background-image, none);
+    color: var(--ed-button-state-color, var(--ed-button-color, var(--ed-button-ink)));
+    box-shadow: var(--ed-button-shadow, none);
+    opacity: var(--ed-button-opacity, 1);
+    text-shadow: var(--ed-button-text-shadow, none);
+    filter: var(--ed-button-filter, none);
+    font: var(--ed-button-type, var(--text-label-13--font-weight) var(--text-label-13)/var(--text-label-13--line-height) var(--font-sans));
+    letter-spacing: var(--ed-button-tracking, normal);
+    text-decoration-line: var(--ed-button-decoration, none);
+    text-decoration-style: var(--ed-button-decoration-style, solid);
+    text-decoration-color: var(--ed-button-decoration-color, currentColor);
+    text-decoration-thickness: var(--ed-button-decoration-thickness, auto);
+    text-underline-offset: var(--ed-button-underline-offset, auto);
+    text-transform: var(--ed-button-text-transform, none);
+    white-space: var(--ed-button-white-space, normal);
+    overflow-wrap: var(--ed-button-wrap, anywhere);
     cursor: pointer;
     user-select: none;
   }
-  ed-button > :is(button, a):hover { background: var(--ed-button-hover); color: var(--ed-button-hover-ink); }
-  ed-button > :is(button, a):active { background: var(--ed-button-pressed); color: var(--ed-button-hover-ink); }
-  ed-button > :is(button, a) svg { inline-size: var(--icon-default); block-size: var(--icon-default); flex-shrink: 0; }
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])):hover {
+    background-color: var(--ed-button-hover-background, var(--ed-button-hover));
+    background-image: var(--ed-button-hover-image, var(--ed-button-background-image, none));
+    color: var(--ed-button-state-color, var(--ed-button-hover-color, var(--ed-button-hover-ink)));
+    border-color: var(--ed-button-state-border, var(--ed-button-hover-border, var(--ed-button-border-color, var(--ed-button-line))));
+    box-shadow: var(--ed-button-hover-shadow, var(--ed-button-shadow, none));
+    text-decoration-line: var(--ed-button-hover-decoration, var(--ed-button-decoration, none));
+    text-decoration-color: var(--ed-button-hover-decoration-color, var(--ed-button-decoration-color, currentColor));
+    transition-duration: var(--ed-button-no-motion, var(--ed-button-hover-duration, var(--ed-button-transition-duration, var(--t-press))));
+  }
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])):active {
+    background-color: var(--ed-button-active-background, var(--ed-button-pressed));
+    background-image: var(--ed-button-active-image, var(--ed-button-background-image, none));
+    color: var(--ed-button-state-color, var(--ed-button-active-color, var(--ed-button-hover-ink)));
+    border-color: var(--ed-button-state-border, var(--ed-button-active-border, var(--ed-button-border-color, var(--ed-button-line))));
+    box-shadow: var(--ed-button-active-shadow, var(--ed-button-shadow, none));
+    text-decoration-line: var(--ed-button-active-decoration, var(--ed-button-decoration, none));
+    text-decoration-color: var(--ed-button-active-decoration-color, var(--ed-button-decoration-color, currentColor));
+    transition-duration: var(--ed-button-no-motion, var(--ed-button-active-duration, var(--ed-button-transition-duration, var(--t-press))));
+  }
+  :is(ed-button > [data-button-role], :where([data-ed-button-native]))[aria-pressed="true"] {
+    background-color: var(--ed-button-selected-background, var(--ed-button-pressed));
+    color: var(--ed-button-selected-color, var(--ed-button-hover-ink));
+  }
+  :where(:scope:root:not([data-focus-input="pointer"])) :is(ed-button > [data-button-role], :where([data-ed-button-native])):focus-visible {
+    --ed-button-state-radius: var(--ed-button-focus-radius);
+    --ed-button-state-color: var(--ed-button-focus-color);
+    --ed-button-state-border: var(--ed-button-focus-border);
+    border-color: var(--ed-button-state-border, var(--ed-button-border-color, var(--ed-button-line)));
+    outline: var(--ed-button-focus, var(--focus-width) solid var(--ed-focus-color, var(--ink)));
+    outline-offset: var(--ed-button-focus-offset, calc(-1 * var(--focus-width)));
+    box-shadow: var(--ed-button-focus-shadow, var(--ed-button-shadow, none));
+  }
+  /* Press (corp RULES 2.15): every button settles to 0.97 while pressed and comes back on the press step; the hover
+     fill stays instant. Scale is a transform, so the row around the button never moves. */
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])) {
+    transition-property: var(--ed-button-transition-property, scale);
+    transition-duration: var(--ed-button-transition-duration, var(--t-press));
+    transition-timing-function: var(--ed-button-transition-easing, var(--ease-out));
+    transition-delay: var(--ed-button-transition-delay, 0s);
+  }
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])):active { scale: var(--ed-button-press-scale, var(--button-press-scale, 0.97)); }
+  @media (prefers-reduced-motion: reduce) {
+    :is(ed-button > :is(button, a), :where([data-ed-button-native])) { --ed-button-no-motion: 0s; transition: none; }
+    :is(ed-button > :is(button, a), :where([data-ed-button-native])):active { scale: none; }
+  }
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])) svg { inline-size: var(--ed-button-icon-size, var(--icon-default)); block-size: var(--ed-button-icon-size, var(--icon-default)); flex-shrink: 0; }
+
+  summary[data-ed-button-native]::-webkit-details-marker { display: none; }
 
   /* Sizes: toolbar 28 (a control in a tool row), action 32 (default, an action on the page), main 40 (the one main
      action, label 14), icon - a square toolbar control. The touch area grows independently of the glyph. */
-  ed-button[size="toolbar"] > :is(button, a) { min-block-size: var(--button-toolbar); padding-inline: var(--sp-3); }
-  ed-button[size="main"] > :is(button, a) {
-    min-block-size: var(--button-main);
-    font: var(--text-label-14--font-weight) var(--text-label-14)/var(--text-label-14--line-height) var(--font-sans);
+  :is(ed-button[size="toolbar"] > :is(button, a), :where([data-ed-button-size="toolbar"])) {
+    min-block-size: var(--ed-button-height, var(--button-toolbar));
+    padding: var(--ed-button-padding, 0 var(--sp-3));
   }
-  ed-button[size="icon"] > :is(button, a) { inline-size: var(--button-toolbar); min-block-size: var(--button-toolbar); padding-inline: 0; }
+  :is(ed-button[size="main"] > :is(button, a), :where([data-ed-button-size="main"])) {
+    min-block-size: var(--ed-button-height, var(--button-main));
+    font: var(--ed-button-type, var(--text-label-14--font-weight) var(--text-label-14)/var(--text-label-14--line-height) var(--font-sans));
+  }
+  :is(ed-button[size="icon"] > :is(button, a), :where([data-ed-button-size="icon"])) {
+    inline-size: var(--ed-button-icon-hit-width, var(--ed-button-height, var(--button-toolbar)));
+    min-block-size: var(--ed-button-height, var(--button-toolbar));
+    padding: var(--ed-button-padding, 0);
+  }
   /* Round: a circular icon action (a play button next to a segmented group); the product sets the diameter with
      --button-toolbar on the host. */
-  ed-button[shape="round"] > :is(button, a) { border-radius: 50%; }
+  :is(ed-button[shape="round"] > :is(button, a), :where([data-ed-button-shape="round"])) { border-radius: 50%; }
+  :is(ed-button > [data-ed-button-full], :where([data-ed-button-native][data-ed-button-full])) { inline-size: 100%; }
   @media (pointer: coarse) {
-    ed-button[size] > :is(button, a), ed-button > :is(button, a) {
-      min-block-size: var(--target-touch);
-      min-inline-size: var(--target-touch);
+    ed-button[size] > :is(button, a), :is(ed-button > :is(button, a), :where([data-ed-button-native])) {
+      min-block-size: var(--ed-button-height, var(--target-touch));
+      min-inline-size: var(--ed-button-touch-width, var(--target-touch));
     }
   }
 
-  ed-button[variant="live"] > :is(button, a)::before {
+  :is(ed-button > :is(button, a), :where([data-ed-button-native]))[data-ed-button-profile] {
+    min-block-size: var(--ed-button-touch-height, var(--ed-button-height, var(--button-action)));
+  }
+
+  :is(ed-button[variant="live"] > :is(button, a), :where([data-ed-button-variant="live"]))::before {
     content: "";
     inline-size: var(--button-dot);
     block-size: var(--button-dot);
@@ -956,39 +1130,78 @@
     background: var(--live);
   }
 
+  /* Keep the theme's glow under the label and preserve the control's hit area. */
+  [data-ed-button-glow] { position: relative; isolation: isolate; }
+  [data-ed-button-glow]:not([aria-busy="true"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--ed-button-glow-image, none);
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--ed-button-glow-transition, none);
+  }
+  [data-ed-button-glow]:hover:not([aria-busy="true"], [aria-disabled="true"], :disabled)::before {
+    opacity: var(--ed-button-glow-hover, 1);
+  }
+  [data-ed-button-glow]:active:not([aria-busy="true"], [aria-disabled="true"], :disabled)::before {
+    opacity: var(--ed-button-glow-press, 0.4);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-ed-button-glow] { --ed-button-glow-transition: none; }
+  }
+  @media (forced-colors: active) {
+    [data-ed-button-glow]::before { display: none; }
+  }
+
   /* Disabled and busy: explicit state tokens, no pad, no hand. Busy is disabled for the pointer and the keyboard. */
-  ed-button > :is(button, a):is(:disabled, [aria-disabled="true"]) {
-    border-color: var(--disabled-line);
-    background: var(--disabled-fill);
-    color: var(--disabled-ink);
+  :is(ed-button > :is(button, a), :where([data-ed-button-native])):is(:disabled, [aria-disabled="true"]) {
+    border-color: var(--ed-button-disabled-border, var(--disabled-line));
+    background-color: var(--ed-button-disabled-background, var(--disabled-fill));
+    color: var(--ed-button-disabled-color, var(--disabled-ink));
+    opacity: var(--ed-button-disabled-opacity, var(--ed-button-opacity, 1));
     cursor: default;
     pointer-events: none;
   }
-  ed-button[variant="ghost"] > :is(button, a):is(:disabled, [aria-disabled="true"]) { border-color: transparent; background: transparent; }
+  :is(ed-button[variant="ghost"] > :is(button, a), :where([data-ed-button-variant="ghost"])):is(:disabled, [aria-disabled="true"]) {
+    border-color: var(--ed-button-disabled-border, transparent);
+    background-color: var(--ed-button-disabled-background, transparent);
+  }
 
   /* Icon slot: an icon in [data-ed-icon] keeps its place while busy - the ring takes the slot, the width holds. */
-  ed-button [data-ed-icon] {
+  :is(ed-button, [data-ed-button-native]) [data-ed-icon] {
     display: inline-grid;
     place-items: center;
-    inline-size: var(--icon-default);
-    block-size: var(--icon-default);
+    inline-size: var(--ed-button-icon-size, var(--icon-default));
+    block-size: var(--ed-button-icon-size, var(--icon-default));
     flex-shrink: 0;
   }
-  ed-button [data-ed-icon] > * { grid-area: 1 / 1; }
+  :is(ed-button, [data-ed-button-native]) [data-ed-icon] > * { grid-area: 1 / 1; }
   ed-button[busy] [data-ed-icon] > * { visibility: hidden; }
+  /* A control without an icon keeps its resting label centred and reserves its own box for the ring. */
+  ed-button[busy] > [data-ed-busy-indicator="center"] { position: relative; }
+  ed-button[busy] > [data-ed-busy-indicator="center"] > * { opacity: 0; }
+  [data-ed-button-label] { display: inline-flex; min-inline-size: 0; align-items: center; gap: var(--ed-button-label-gap, inherit); }
   ed-button[busy] [data-ed-icon]::after,
   ed-button[busy] > :is(button, a):not(:has([data-ed-icon]))::before {
     content: "";
     grid-area: 1 / 1;
     box-sizing: border-box;
-    inline-size: var(--icon-default);
-    block-size: var(--icon-default);
+    inline-size: var(--ed-button-icon-size, var(--icon-default));
+    block-size: var(--ed-button-icon-size, var(--icon-default));
     flex-shrink: 0;
     border: calc(var(--hairline) * 1.5) solid currentColor;
     border-inline-end-color: transparent;
     border-radius: 50%;
     background: none;
     animation: ed-button-spin var(--button-spin) linear infinite;
+  }
+  ed-button[busy] > [data-ed-busy-indicator="center"]::before {
+    position: absolute;
+    inset: 0;
+    margin: auto;
   }
   @media (prefers-reduced-motion: reduce) {
     ed-button[busy] [data-ed-icon]::after,
@@ -997,10 +1210,10 @@
   @keyframes ed-button-spin { to { rotate: 1turn; } }
 
   @media (forced-colors: active) {
-    ed-button > :is(button, a) { border-color: ButtonBorder; }
-    ed-button > :is(button, a):focus-visible { outline-color: Highlight; }
-    ed-button > :is(button, a):is(:disabled, [aria-disabled="true"]),
-    ed-button[variant="ghost"] > :is(button, a):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
+    :is(ed-button > :is(button, a), :where([data-ed-button-native])) { border-color: ButtonBorder; }
+    :is(ed-button > :is(button, a), :where([data-ed-button-native])):focus-visible { outline-color: Highlight; }
+    :is(ed-button > :is(button, a), :where([data-ed-button-native])):is(:disabled, [aria-disabled="true"]),
+    :is(ed-button[variant="ghost"] > :is(button, a), :where([data-ed-button-variant="ghost"])):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
     ed-button[variant="live"]:not([busy]) > :is(button, a)::before {
       forced-color-adjust: none;
       background: ButtonText;
@@ -1045,6 +1258,8 @@
        the strip; a pinned strip gets its background from the page that pins it. */
     gap: 0;
     overflow-x: auto;
+    /* RULES 3.7: the tab line takes no bar height; the overflow menu (data-ed-tab-overflow) shows the hidden tabs. */
+    scrollbar-width: none;
     margin-block-start: var(--sp-2);
     border-block-end: var(--hairline) solid var(--line);
   }
@@ -1189,7 +1404,6 @@
   }
   .ed-section-tabs > :is([role="tab"], .ed-tab-more):hover { background: var(--pad-hover); }
   .ed-section-tabs > :is([role="tab"][aria-selected="true"], .ed-tab-more[data-ed-current]) { color: var(--ink); }
-  .ed-section-tabs[data-ed-tab-overflow] { scrollbar-width: none; }
   .ed-section-tabs[data-ed-tabs-mounted] { overflow: clip; }
   .ed-section-tabs[data-ed-tabs-mounted] > a::after { content: none; }
   .ed-section-tabs > [data-ed-tab-omitted],
@@ -1228,7 +1442,6 @@
     margin: var(--sp-1) 0 0;
     max-inline-size: calc(100vw - var(--sp-6));
     max-block-size: min(50dvh, calc(var(--menu-row) * 8.5 + var(--sp-2)));
-    overflow: auto;
     padding: var(--sp-1);
     border: var(--hairline) solid var(--line);
     border-radius: var(--radius);
@@ -1368,21 +1581,39 @@
     border: var(--hairline) solid var(--line);
     border-radius: var(--radius-l);
   }
+  /* 4.10: the side mask covers the whole height, the sticky header row included (Sergey 28.11.2026: "затемнение идет
+     только на табличную часть, а на саму колонку не идет"); over the header it fades into the header's fill. */
+  .ed-table-frame > .ed-scroll-fade[data-edge^="inline"] {
+    inset-block-start: 0;
+    z-index: 8;
+    --ed-fade-head: linear-gradient(var(--ed-fade-inline-direction, to right), var(--ed-fade-from), var(--ed-fade-to)) top / 100% var(--ed-table-head) no-repeat;
+    --ed-fade-body: linear-gradient(var(--ed-fade-inline-direction, to right), var(--ed-fade-from-body), var(--ed-fade-to-body)) bottom / 100% calc(100% - var(--ed-table-head)) no-repeat;
+    background: var(--ed-fade-head), var(--ed-fade-body);
+  }
+  .ed-table-frame > .ed-scroll-fade[data-edge="inline-start"] {
+    --ed-fade-from: var(--fill);
+    --ed-fade-to: transparent;
+    --ed-fade-from-body: var(--ed-fade-color, var(--body));
+    --ed-fade-to-body: transparent;
+  }
+  .ed-table-frame > .ed-scroll-fade[data-edge="inline-end"] {
+    --ed-fade-from: transparent;
+    --ed-fade-to: var(--fill);
+    --ed-fade-from-body: transparent;
+    --ed-fade-to-body: var(--ed-fade-color, var(--body));
+  }
   .ed-table-frame:dir(rtl) {
     --ed-table-pin-fade-direction: to left;
     --ed-table-pin-line-offset: calc(-1 * var(--hairline));
   }
   .ed-table-frame[data-ed-total] { --ed-table-foot: var(--ed-table-row); }
   .ed-table-scroll {
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
     scroll-padding-block: var(--ed-table-head) calc(var(--ed-table-foot) + var(--ed-table-body-inset));
 
   }
   .ed-table-module:not([data-ed-small]) .ed-table-scroll { container-type: inline-size; }
   .ed-table-scroll[data-ed-pin-first] { scroll-padding-inline-start: min(50%, 24rem); }
   [data-ed-window] .ed-table-scroll {
-    scrollbar-gutter: stable;
     max-block-size: max(
       calc(var(--ed-table-head) + var(--ed-table-foot) + var(--ed-table-row)),
       calc(100dvh - var(--ed-table-pin-top, 0px) - var(--hairline) * 2 - env(safe-area-inset-bottom, 0px))
@@ -1652,8 +1883,13 @@
   }
   .ed-table-sort-mark {
     inline-size: var(--icon-inline);
-    text-align: center;
+    block-size: var(--icon-inline);
+    flex: none;
     color: var(--ink-muted);
+    /* Lucide arrows at the 1.6 icon stroke (2.75 in the 24 box drawn at 14). */
+    --ed-sort-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16'/%3E%3C/svg%3E");
+    background: currentColor;
+    mask: var(--ed-sort-arrow) center / contain no-repeat;
   }
   /* The mark answers the pointer and names the sorted column; a resting heading is a word only (system specimen
      26.11.2026: SkaiSoft and sulimko.com headings carry no marks at rest). A touch screen keeps the mark. */
@@ -1665,22 +1901,38 @@
   [data-ed-table] .ed-table-align-end .ed-table-sort-mark {
     position: absolute;
     inset-inline-start: 100%;
-    inline-size: var(--sp-2);
     margin-inline-start: 2px;
   }
-  .ed-table-sort-mark::before { content: "↕"; }
   [aria-sort] > .ed-table-sort .ed-table-sort-mark { color: var(--ink); }
-  [aria-sort="ascending"] > .ed-table-sort .ed-table-sort-mark::before { content: "↑"; }
-  [aria-sort="descending"] > .ed-table-sort .ed-table-sort-mark::before { content: "↓"; }
+  [aria-sort="ascending"] > .ed-table-sort .ed-table-sort-mark { --ed-sort-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M12 19V5'/%3E%3C/svg%3E"); }
+  [aria-sort="descending"] > .ed-table-sort .ed-table-sort-mark { --ed-sort-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14m7-7-7 7-7-7'/%3E%3C/svg%3E"); }
+  @media (forced-colors: active) { .ed-table-sort-mark { background: CanvasText; forced-color-adjust: none; } }
   .ed-table-resize {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
+    z-index: 1;
     inline-size: var(--sp-2);
     cursor: col-resize;
     touch-action: none;
   }
-  .ed-table-resize:hover, .ed-table-resize:focus-visible { background: var(--pad-hover); }
+  /* ElectroAtlas's column edge (RankerMarkup `data-col-resize`): a 1 px stick at the header cell's trailing edge,
+     12 short of its top and bottom. It stays quietly in view at every edge so the grip is found without hunting
+     for it, and turns to ink under the pointer, in focus and while dragging. */
+  .ed-table-resize::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--sp-3);
+    inset-inline-end: 0;
+    inline-size: var(--hairline);
+    background: var(--line);
+  }
+  .ed-table-resize:is(:hover, :active, :focus-visible)::after {
+    inset-inline-end: calc((var(--hairline) - var(--divider-hover-line)) / 2);
+    inline-size: var(--divider-hover-line);
+    background: var(--ink-muted);
+  }
+  .ed-table-resize:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
   .ed-table-value-trigger {
     display: block;
     max-inline-size: var(--ed-cell-limit);
@@ -1738,7 +1990,6 @@
     gap: var(--sp-1);
     margin: 0 0 var(--sp-2);
     max-block-size: min(50dvh, calc(var(--control-h) * 8.5));
-    overflow: auto;
     padding: 0;
     list-style: none;
   }
@@ -1907,6 +2158,8 @@
     gap: calc(var(--sp-1) / 2);
     max-inline-size: 100%;
     overflow-x: auto;
+    /* RULES 3.7: a bar under the options would only add height; trackpad, Shift + wheel and arrow keys still scroll. */
+    scrollbar-width: none;
   }
   /* SkaiSoft DotSegmentedGroup: one hairline outline (separator = line) 28 tall with a 2 inset (hairline + 1),
      chips 24 tall 2 apart, chip corner 8, outline corner 8 + 2 so the two stay concentric; the selected chip is a
@@ -2054,7 +2307,7 @@
     block-size: 0;
     overflow: clip;
     interpolate-size: allow-keywords;
-    transition: block-size var(--t-exit) var(--ease-exit), content-visibility var(--t-exit) allow-discrete;
+    transition: block-size var(--t-collapse) var(--ease-exit), content-visibility var(--t-collapse) allow-discrete;
   }
   .ed-disclosure[open]::details-content {
     block-size: auto;
@@ -2104,6 +2357,7 @@
     max-inline-size: calc(100% - 2 * var(--sp-4));
     max-block-size: calc(100dvh - 2 * var(--sp-4));
     padding: var(--sp-4);
+    /* stylelint-disable-next-line energy-dots/scroll-window -- the surface scrolls only on a screen shorter than it; its body (.ed-dialog-body) is the window */
     overflow: auto;
     border: var(--hairline) solid var(--line);
     border-radius: var(--radius-xl);
@@ -2159,7 +2413,7 @@
     border-block-end: var(--hairline) solid var(--line);
   }
   .ed-dialog-head > :is(h1, h2, h3) { flex: 1; margin: 0; }
-  .ed-dialog-body { overflow: auto; padding: var(--sp-4); }
+  .ed-dialog-body { padding: var(--sp-4); }
   @media (pointer: coarse) {
     .ed-menu-item { min-block-size: var(--target-touch); }
     .ed-dialog[data-layout="pane"] {
@@ -2215,6 +2469,12 @@
     :is(.ed-popover, .ed-dialog, .ed-hint-tooltip) { translate: none; transition: none; }
   }
 
+  /* свод 2.1: React layers (Radix dialog, popover, select, tooltip) enter over 220 and leave over the shorter 150 by
+     these two names; Radix keeps a closing layer mounted until its animation ends. Fade and a 4 px rise, no scale;
+     transform, not translate, so a layer centred with the translate property keeps its place. */
+  @keyframes ed-surface-in { from { opacity: 0; transform: translateY(var(--sp-1)); } }
+  @keyframes ed-surface-out { to { opacity: 0; transform: translateY(var(--sp-1)); } }
+
   /* Keep the word visible. The mark conveys state by shape as well as color. */
   .ed-badge,
   .ed-status {
@@ -2239,6 +2499,9 @@
     line-height: calc(var(--badge-height) - 2 * var(--hairline));
   }
   .ed-status-mark {
+    /* Sized outside a flex row too (a mark before a number in plain text). */
+    display: inline-block;
+    vertical-align: middle;
     box-sizing: border-box;
     inline-size: var(--status-size);
     block-size: var(--status-size);
@@ -2248,16 +2511,19 @@
   }
   .ed-status-mark[data-tone="ok"] { color: var(--ink); background: currentColor; }
   .ed-status-mark[data-tone="warning"] {
-    color: var(--warning-ink);
+    color: var(--warning);
     border-width: var(--status-warning-ring);
     background: radial-gradient(circle, currentColor calc(var(--status-centre-ratio) * 100%), transparent 0);
   }
   .ed-status-mark[data-tone="error"] {
     color: var(--live-ink);
     background: currentColor;
+    /* The inline StatusFigure size: at 8 px the exclamation mark does not read. */
+    inline-size: var(--empty-figure-inline-size);
+    block-size: var(--empty-figure-inline-size);
     border: 0;
     border-radius: 0;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 0 12 11.5H0ZM5.25 4h1.5v4h-1.5Zm0 5h1.5v1.4h-1.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .ed-status-mark[data-tone="info"] { color: var(--data-ink); border-radius: 0; }
   .ed-dot-track {

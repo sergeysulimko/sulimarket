@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 1.42.1. Source SHA256 8f95023870d57a679b8bcccb328ae5da697c0ed5a502d559bf31631a55eedc56. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.14.6. Source SHA256 f580040d1ff9b77f57627f3a56aa2e183efc42f0582ba6e252dfad3e099cac24. */
 // <ed-button> - behaviour of the language button (1.26.0, 27.11.2026). The look is button.css and works without
 // this script; the element adds only what CSS cannot: a <button> without a type does not submit its form, `busy`
 // and `disabled` stop activation (pointer, Enter and Space all arrive as click) and are announced, a link can be
@@ -12,16 +12,21 @@ const control = (host) => host.querySelector(':scope > :is(button, a)');
 const define = () => customElements.define('ed-button', class EdButton extends HTMLElement {
   static observedAttributes = ['busy', 'disabled'];
   // What this element set on the control, so it never clears a state the page wrote itself.
-  #disabled = false;
-  #ariaDisabled = false;
+  #nativeDisabled;
+  #ariaDisabled;
+  #ariaBusy;
 
   connectedCallback() {
     this.addEventListener('click', this.#block, { capture: true });
+    this.addEventListener('auxclick', this.#block, { capture: true });
+    this.addEventListener('contextmenu', this.#block, { capture: true });
     this.#sync();
   }
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#block, { capture: true });
+    this.removeEventListener('auxclick', this.#block, { capture: true });
+    this.removeEventListener('contextmenu', this.#block, { capture: true });
   }
 
   attributeChangedCallback() {
@@ -35,16 +40,26 @@ const define = () => customElements.define('ed-button', class EdButton extends H
     const busy = this.hasAttribute('busy');
     const disabled = this.hasAttribute('disabled');
     if (button && !target.hasAttribute('type')) target.type = 'button';
-    if (busy) target.setAttribute('aria-busy', 'true');
-    else target.removeAttribute('aria-busy');
-    if (button && disabled !== this.#disabled) {
-      target.disabled = disabled;
-      this.#disabled = disabled;
+    this.#ariaBusy = this.#announce(target, 'aria-busy', busy, this.#ariaBusy);
+    if (button && disabled && this.#nativeDisabled === undefined) {
+      this.#nativeDisabled = target.disabled;
+      target.disabled = true;
+    } else if (button && !disabled && this.#nativeDisabled !== undefined) {
+      target.disabled = this.#nativeDisabled;
+      this.#nativeDisabled = undefined;
     }
     const ariaDisabled = busy || (disabled && !button);
-    if (ariaDisabled) target.setAttribute('aria-disabled', 'true');
-    else if (this.#ariaDisabled) target.removeAttribute('aria-disabled');
-    this.#ariaDisabled = ariaDisabled;
+    this.#ariaDisabled = this.#announce(target, 'aria-disabled', ariaDisabled, this.#ariaDisabled);
+  }
+
+  #announce(target, attribute, enabled, previous) {
+    if (enabled) {
+      if (previous === undefined) previous = target.getAttribute(attribute);
+      target.setAttribute(attribute, 'true');
+      return previous;
+    }
+    if (previous === null) target.removeAttribute(attribute);
+    else if (previous !== undefined) target.setAttribute(attribute, previous);
   }
 
   #block = (event) => {

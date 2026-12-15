@@ -23,3 +23,5 @@ export async function generateStories(root) {
         ].join('\n'));
     }
 }
+
+if (import.meta.main) await generateStories(process.cwd());
