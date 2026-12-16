@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "package": "@energy-dots/rules",
-  "version": "2.14.11",
+  "version": "2.16.1",
   "implements": {
-    "RULES.md": "2026-12-15",
-    "INTERFACE-TEXT.md": "2026-12-04",
+    "RULES.md": "2026-12-16",
+    "INTERFACE-TEXT.md": "2026-12-15",
     "VOICE-AND-FORM.md": "2026-12-15",
     "MULTILINGUAL.md": "2026-12-10"
   },
