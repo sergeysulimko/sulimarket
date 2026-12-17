@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.16.2. Source SHA256 d7c49d5de45ab7fc7cd302bef4a40a6d2cb374252e9281404dd3139627f3517d. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.17.0. Source SHA256 71f495af62b524e5cd2a884351330d5a907d4b37416f338bebb0c078dd282a52. */
 // <ed-button> - behaviour of the language button (1.26.0, 27.11.2026). The look is button.css and works without
 // this script; the element adds only what CSS cannot: a <button> without a type does not submit its form, `busy`
 // and `disabled` stop activation (pointer, Enter and Space all arrive as click) and are announced, a link can be
