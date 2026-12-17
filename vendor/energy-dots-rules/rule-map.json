@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@energy-dots/rules",
-  "version": "2.16.1",
+  "version": "2.16.2",
   "implements": {
     "RULES.md": "2026-12-16",
     "INTERFACE-TEXT.md": "2026-12-15",

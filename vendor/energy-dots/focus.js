@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.16.1. Source SHA256 a0c8bfdced2454c05f5d19a0014a9fcb2904d16e7aba5fdb09bab9355f064d95. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.16.2. Source SHA256 d7c49d5de45ab7fc7cd302bef4a40a6d2cb374252e9281404dd3139627f3517d. */
 // Input modality for focus rings (RULES 8.1, 8.2): only Tab enables the ring, and a pointer press clears it.
 // The HTML runtime and the kit can both load this script.
 if (globalThis.document && document.documentElement.dataset.focusReady !== 'tab') {
