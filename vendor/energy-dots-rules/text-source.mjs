@@ -110,8 +110,9 @@ export function jsxEntries(source, file, { locale, components = {} } = {}, parse
     const role = roles[attrText(node, 'role')] ?? byComponent.get(name);
     const multiline = enabled(node, 'wrap') || attrText(node, 'data-wrap') === 'true';
     const add = (value, at, place = role) => {
+      const attribute = at.type === 'JSXAttribute' ? at.name.name : undefined;
       if (value?.trim()) entries.push({ text: value.trim(), file, line: at.loc.start.line,
-        role: place, locale: language, multiline });
+        role: place, locale: language, multiline, attribute });
     };
     if (!consumed.has(node)) {
       const group = new Set();

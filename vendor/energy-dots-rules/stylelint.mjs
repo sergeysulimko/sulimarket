@@ -40,8 +40,9 @@ const tokenKinds = {
   duration: /^--(?:t-|motion-|button-spin$)/,
   curve: /^--(?:ease-|motion-)/,
   fontWeight: /^--(?:text-.+--font-weight|font-weight-.+)$/,
-  lineHeight: /^--(?:text-.+--line-height|line-height-.+)$/,
-  letterSpacing: /^--(?:text-.+--letter-spacing|letter-spacing-.+)$/,
+  // `--leading-*` and `--tracking-*` are the names of the same steps in a Tailwind theme.
+  lineHeight: /^--(?:text-.+--line-height|line-height-.+|leading-.+)$/,
+  letterSpacing: /^--(?:text-.+--letter-spacing|letter-spacing-.+|tracking-.+)$/,
   fontFamily: /^--font-(?:sans|mono)$/,
   shadow: /^--shadow(?:-|$)/,
   icon: /^--icon-(?!stroke$)/,
@@ -79,6 +80,31 @@ function scopedCoreRule(ruleName, coreRule, options, inScope, message) {
     });
   });
 }
+
+// CSS Fonts 4, #font-weight-desc and #font-family-desc: face descriptors
+// describe the resource, whereas declarations on elements must use tokens.
+const fontFaceRule = 'energy-dots/font-face';
+const fontProperties = { [familyProperty]: values(whole(variable)), [weightProperty]: values(whole(variable)) };
+const fontFacePlugin = stylelint.createPlugin(fontFaceRule, option => async (root, result) => {
+  const { checkAgainstRule, report, validateOptions } = stylelint.utils;
+  if (!validateOptions(result, fontFaceRule, { actual: option, possible: [true] })) return;
+  const check = (ruleName, ruleSettings, descriptor) =>
+    checkAgainstRule({ ruleName, ruleSettings, root }, warning => {
+      const { node } = warning;
+      if (!/^(?:font-weight|font-family)$/i.test(node.prop)) return;
+      const isFace = node.parent.type === 'atrule' && node.parent.name.toLowerCase() === 'font-face';
+      if (isFace !== descriptor) return;
+      // Preserve the existing ID, location and message for ordinary declarations.
+      report({
+        ruleName: descriptor ? fontFaceRule : ruleName, result, node,
+        start: { line: warning.line, column: warning.column },
+        end: { line: warning.endLine, column: warning.endColumn },
+        message: descriptor ? warning.text.replace(' (' + ruleName + ')', ' (' + fontFaceRule + ')') : warning.text,
+      });
+    });
+  await check('declaration-property-value-allowed-list', fontProperties, false);
+  await check('at-rule-descriptor-value-no-unknown', true, true);
+});
 
 const paintPlugins = Object.entries(legacyStylelintRuleNames).map(([rule, core]) =>
   scopedCoreRule(rule, core, core === 'color-no-hex' ? true : colorFunctions, node => !node.prop.startsWith('--')),
@@ -214,7 +240,7 @@ export function stylelintRules({
   const available = [...new Set([...declared, ...explicitNames])];
   const importFrom = [...files, { customProperties: Object.fromEntries(explicitNames.map(name => [name, {}])) }];
 
-  const plugins = [...paintPlugins, opacityPlugin, iconPlugin(icon), scrollPlugin, unknownCustomProperties];
+  const plugins = [...paintPlugins, fontFacePlugin, opacityPlugin, iconPlugin(icon), scrollPlugin, unknownCustomProperties];
   for (const { ruleName, rule } of plugins) {
     if (ruleName.startsWith('energy-dots/')) rule.meta = { ...rule.meta, laws: ruleMap.stylelintRules[ruleName] };
   }
@@ -238,9 +264,7 @@ export function stylelintRules({
         [layerProperty]: values('auto', '0', '-1', whole(tokenMath)),
         [motionTime]: values(whole(list(timeValue))),
         [motionCurve]: values(whole(list(curveValue))),
-        [weightProperty]: values(whole(variable)),
         [leadingProperty]: values(whole(lineHeight)),
-        [familyProperty]: values(whole(variable)),
         [trackingProperty]: values('normal', '0', whole(tokenMath)),
         '/^(?:box|text)-shadow$/i': values('none', whole(list(variable))),
         [paintProperty]: values(...paintValues, 'auto'),
@@ -270,6 +294,7 @@ export function stylelintRules({
       'energy-dots/color-no-hex': true,
       'energy-dots/function-disallowed-list': true,
       'color-named': ['never', { ignoreProperties: [/^--/, 'mask-image', '-webkit-mask-image'] }],
+      [fontFaceRule]: true,
       [opacityRule]: true,
       [iconRule]: true,
       [scrollRule]: [true, { scrollWindows }],

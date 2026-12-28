@@ -230,6 +230,10 @@ rule IDs. Measure each new check before adopting it. [Adoption measurements](../
 - The ESLint form of `energy-dots/line` reports literal `strokeWidth` on JSX elements and components. Use
   `var(--icon-stroke)` or `var(--chart-stroke)` in SVG, or pass the value from the product's icon adapter.
   Products with a dedicated adapter can name its source file under `strokeAdapters`.
+  A stroke of 3 and more on an SVG shape is a drawing (a ring, a halo, a hit area) and is not reported.
+- A product whose own ESLint run meets a disable comment of these rules adds `exceptionComments` from `@energy-dots/rules/eslint`
+  to its config: it declares the names, switches nothing on and keeps `--fix` from deleting the comments.
+- `figureComponents` names the product's own drawings whose `size` is a scale of the figure, not an icon size.
 
 Run the new checks over current source before adding the existing findings to a consumer baseline.
 See the [adoption measurements](../canon/1.27.0-measurement.md).

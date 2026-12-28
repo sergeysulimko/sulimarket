@@ -103,7 +103,10 @@ function literalFindings(entry, format, headerUnits) {
   const checks = format(text, russian);
   if (checks.format) add('ru-number', 'Use the Russian number format for decimal, grouping, percent and multiplication.');
   if (checks.unit) add('ru-unit-space', 'Use a nonbreaking space between the number and its unit.');
-  if (checks.short) add('ru-short-word', 'Use a nonbreaking space after a one-letter Russian preposition or conjunction.');
+  // An accessible name has no visible line break.
+  if (checks.short && entry.attribute !== 'aria-label') {
+    add('ru-short-word', 'Use a nonbreaking space after a one-letter Russian preposition or conjunction.');
+  }
   if (role !== 'fragment' && /(?:^|\r?\n)\s*·|·\s*(?:$|\r?\n)/u.test(text)) {
     add('middle-dot-edge', 'Keep the middle dot between values on the same line.');
   }

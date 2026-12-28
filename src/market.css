@@ -11,13 +11,6 @@
 
 :host, :scope {
     --font-sans: "SuliMarket Inter", Inter, ui-sans-serif, system-ui, sans-serif;
-    --ssm-bg: var(--body);
-    --ssm-text: var(--ink);
-    --ssm-muted: var(--ink-muted);
-    --ssm-surface: var(--fill);
-    --ssm-border: var(--line-control);
-    --ssm-fresh: color-mix(in oklch, var(--brand) 12%, var(--body));
-    --ssm-outline: var(--line-field);
     --ssm-focus: var(--ed-focus-color, var(--ink));
     --t-ssm-motion: var(--t-base);
     --t-ssm-enter: var(--t-panel);
@@ -72,9 +65,10 @@
     color: var(--ink);
     box-shadow: var(--shadow-popover);
     font-size: var(--text-label-11);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+.fab .badge, .custom input { font-variant-numeric: tabular-nums; }
 
 .fab .badge:empty, .fab svg.ring { display: none; }
 .fab.busy svg.ring { display: block; }
@@ -110,12 +104,15 @@
     transition: opacity var(--t-ssm-enter) var(--ease-out), translate var(--t-ssm-enter) var(--ease-out), visibility 0s;
 }
 
+.panel, .caret {
+    border: var(--hairline) solid var(--line);
+    background: var(--body);
+}
+
 .panel {
     inline-size: var(--ssm-panel-width);
     padding: var(--sp-3);
-    border: var(--hairline) solid var(--line);
     border-radius: var(--radius-xl);
-    background: var(--body);
     box-shadow: var(--shadow-dialog);
     display: flex;
     flex-direction: column;
@@ -133,8 +130,6 @@
 .caret {
     inline-size: var(--sp-2);
     block-size: var(--sp-2);
-    background: var(--body);
-    border: var(--hairline) solid var(--line);
     transform: rotate(45deg);
     pointer-events: none;
 }
@@ -167,7 +162,7 @@
 .load-settings legend { padding: 0; margin-block-end: var(--sp-1); }
 .load-controls { flex-wrap: wrap; }
 .seg {
-    border-color: var(--ssm-outline);
+    border-color: var(--line-field);
     flex: 1;
     overflow: visible;
 }
@@ -176,10 +171,9 @@
 .custom input {
     inline-size: calc(3ch + 2 * var(--sp-1));
     padding-inline: var(--sp-1);
-    border-color: var(--ssm-outline);
+    border-color: var(--line-field);
     text-align: center;
     appearance: textfield;
-    font-variant-numeric: tabular-nums;
 }
 .custom input::-webkit-inner-spin-button { appearance: none; }
 .custom input[data-ssm-selected]:not(:disabled) { background: var(--ssm-fresh); }
@@ -189,9 +183,8 @@
 .foot { justify-content: space-between; }
 .toggle { cursor: pointer; }
 .toggle:has(:disabled) { cursor: default; }
-.panel-info { color: var(--ink-muted); font-size: var(--text-label-11); }
+.panel-info, .setting-note { color: var(--ink-muted); font-size: var(--text-label-11); }
 .panel-info summary { cursor: pointer; }
-.setting-note { color: var(--ink-muted); font-size: var(--text-label-11); }
 
 .toast, .pill {
     inset-inline-start: 50%;

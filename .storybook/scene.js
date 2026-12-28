@@ -112,7 +112,7 @@ function marketSetup(setup, { ui, actions, beginBusy, placeLateCard }) {
         const sheet = document.createElement('section');
         sheet.dataset.ssmUi = '';
         sheet.dataset.suiteTokens = '';
-        sheet.style.cssText = 'width:340px;margin:24px;padding:16px;border:1px solid var(--ssm-border);border-radius:12px;background:var(--ssm-bg);color:var(--ssm-text)';
+        sheet.style.cssText = 'width:340px;margin:24px;padding:16px;border:1px solid var(--line-control);border-radius:12px;background:var(--body);color:var(--ink)';
         document.body.prepend(sheet);
         const label = document.createElement('h2');
         label.style.cssText = 'margin:0 0 12px;font-size:17px';
@@ -120,12 +120,12 @@ function marketSetup(setup, { ui, actions, beginBusy, placeLateCard }) {
         sheet.append(label);
         if (setup === 'tokens') {
             const tokens = getComputedStyle(sheet);
-            for (const name of ['--ssm-bg', '--ssm-text', '--ssm-muted', '--ssm-surface', '--ssm-border', '--ssm-fresh', '--brand', '--brand-ink']) {
+            for (const name of ['--body', '--ink', '--ink-muted', '--fill', '--line-control', '--ssm-fresh', '--brand', '--brand-ink']) {
                 const value = tokens.getPropertyValue(name).trim();
                 const row = document.createElement('p');
                 row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0;font:13px monospace';
                 const swatch = document.createElement('span');
-                swatch.style.cssText = 'width:20px;height:20px;border:1px solid var(--ssm-border);border-radius:4px';
+                swatch.style.cssText = 'width:20px;height:20px;border:1px solid var(--line-control);border-radius:4px';
                 swatch.style.background = value;
                 row.append(swatch, `${name}  ${value}`);
                 sheet.append(row);

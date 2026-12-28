@@ -1,6 +1,6 @@
 {
   "name": "@energy-dots/rules",
-  "version": "2.17.0",
+  "version": "2.23.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -40,15 +40,15 @@
     "test:swift": "node --test swiftlint.test.mjs"
   },
   "dependencies": {
-    "@typescript-eslint/parser": "8.74.0",
-    "@vale-cli/vale": "3.31.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vale-cli/vale": "3.33.1",
     "color-name": "2.1.1",
-    "eslint": "10.15.0",
-    "eslint-plugin-better-tailwindcss": "4.11.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-better-tailwindcss": "4.12.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
-    "postcss": "8.5.33",
+    "postcss": "8.5.35",
     "postcss-value-parser": "4.2.0",
-    "stylelint": "18.1.0",
+    "stylelint": "18.2.0",
     "stylelint-value-no-unknown-custom-properties": "7.0.0",
     "typescript": "6.0.3"
   },
