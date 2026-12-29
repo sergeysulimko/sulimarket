@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.17.0. Source SHA256 71f495af62b524e5cd2a884351330d5a907d4b37416f338bebb0c078dd282a52. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.23.0. Source SHA256 b0f5fc6126f33e2b7cce1b7a4f67d46a7d456166c25d135fdae690f3cbf494ad. */
 /* Energy + dots: CSS variables of both themes for any web page (registry center, corp specimen, agent reports).
    Theme: data-theme="light" | "dark" on <html>, otherwise the system setting. */
 @layer ed.base, ed.theme, ed.components;
@@ -56,6 +56,7 @@
     --measure-reading-chars: 75ch;
     --measure-reading-cjk-chars: 40ch;
     --ed-i18n-leading-regular: 1.5;
+    --leading-reading: 1.5;
     --ed-i18n-leading-tall: 1.6;
     --ed-i18n-leading-cjk: 1.7;
     --ed-i18n-leading-japanese: 1.9;
@@ -90,6 +91,7 @@
     --z-panel: 40;
     --z-modal: 50;
     --z-toast: 60;
+    --font-weight-emphasis: 600;
     --text-label-11: 11px;
     --text-label-11--line-height: 16px;
     --text-label-11--font-weight: 500;
@@ -346,7 +348,7 @@
     --aging: oklch(0.489 0.004 286);
     --stale: oklch(0.5107 0.1145 65.1);
     --conflict: oklch(0.174 0.004 286);
-    --skeleton: oklch(0.968 0.004 286);
+    --skeleton: oklch(0.916 0.004 286);
     --scrim: oklch(0.174 0.004 286 / 0.32);
     --viz-1: oklch(0.174 0.004 286);
     --viz-2: oklch(0.489 0.004 286);
@@ -423,7 +425,7 @@
     --aging: oklch(0.697 0.004 286);
     --stale: oklch(0.782 0.171 67.2);
     --conflict: oklch(0.9524 0.004 286);
-    --skeleton: oklch(0.196 0.004 286);
+    --skeleton: oklch(0.265 0.004 286);
     --scrim: oklch(0 0 0 / 0.6);
     --viz-1: oklch(0.9524 0.004 286);
     --viz-2: oklch(0.697 0.004 286);
@@ -501,7 +503,7 @@
       --aging: oklch(0.697 0.004 286);
       --stale: oklch(0.782 0.171 67.2);
       --conflict: oklch(0.9524 0.004 286);
-      --skeleton: oklch(0.196 0.004 286);
+      --skeleton: oklch(0.265 0.004 286);
       --scrim: oklch(0 0 0 / 0.6);
       --viz-1: oklch(0.9524 0.004 286);
       --viz-2: oklch(0.697 0.004 286);

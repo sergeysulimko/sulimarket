@@ -1,13 +1,18 @@
 {
   "source": "sulimko-com/design-language",
-  "tag": "design-language-v2.17.0",
-  "commit": "0ad64895e8f33e33e70ef23185cbebf830b70fd1",
-  "version": "2.17.0",
-  "sourceHash": "71f495af62b524e5cd2a884351330d5a907d4b37416f338bebb0c078dd282a52",
+  "tag": "design-language-v2.23.0",
+  "commit": "619856705c65d7fb42c271cdd6a8396313fd965d",
+  "version": "2.23.0",
+  "sourceHash": "b0f5fc6126f33e2b7cce1b7a4f67d46a7d456166c25d135fdae690f3cbf494ad",
   "files": [
     "energy-dots.css",
     "primitives.css",
     "focus.js",
     "button.js"
-  ]
+  ],
+  "theme": {
+    "path": "src/brand.css",
+    "source": "design-language/brands/sulimarket/tokens.css",
+    "sha256": "9dafde6f0f896892ca7dc4daa60221318e2dd2084610a2111251db011497f6b8"
+  }
 }

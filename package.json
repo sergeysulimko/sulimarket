@@ -14,7 +14,7 @@
   },
   "overrides": {
     "stylelint-value-no-unknown-custom-properties": {
-      "stylelint": "18.1.0"
+      "stylelint": "18.2.0"
     }
   },
   "devDependencies": {

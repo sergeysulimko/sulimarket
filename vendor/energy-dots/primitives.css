@@ -1,4 +1,4 @@
-/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.17.0. Source SHA256 71f495af62b524e5cd2a884351330d5a907d4b37416f338bebb0c078dd282a52. */
+/* Generated from design-language/tokens.json; DO NOT EDIT. Version 2.23.0. Source SHA256 b0f5fc6126f33e2b7cce1b7a4f67d46a7d456166c25d135fdae690f3cbf494ad. */
 @layer ed.base, ed.theme, ed.components;
 @layer ed.components {
   @scope (:where([data-ed-scope])) {
@@ -143,7 +143,6 @@
       height: var(--row); display: flex; align-items: center; gap: 8px;
       padding-inline: 8px; margin-inline: -8px; width: calc(100% + 16px);   /* L1: плашка выходит на 8 с обеих сторон */
       border-radius: 6px; text-align: start;
-      transition: background-color var(--d-hover) var(--ease);
     }
     @media (hover: hover) { .disc-head:hover { background: var(--pad-hover); } }                     /* свод 13.2 (D1): щёлкается вся строка */
     .disc-head .chev { width: 16px; height: 16px; flex: none; color: var(--ink-2);
@@ -175,7 +174,6 @@
       width: calc(100% + 16px); margin-inline: -8px;             /* L1: вынос 8 поровну с обеих сторон */
       padding-inline: 8px;                                       /* L2: 8 = 8; текст на оси заголовка */
       height: var(--row); display: flex; align-items: center; gap: 8px; border-radius: 6px; text-align: start;
-      transition: background-color var(--d-hover) var(--ease);
     }
     @media (hover: hover) { .lrow:hover { background: var(--pad-hover); } }
     .lrow[aria-current="true"] { background: var(--pad-pressed); }
@@ -208,7 +206,7 @@
        Серым - только данные внутри настоящего каркаса (7.3). Полоса мягко пульсирует (Сергей 29.11): прозрачность 100 → 50 % за 2 с, одна фаза на все полосы, без перелива и каскада.
        .skel-swap кладёт заглушку и содержимое в одну клетку сетки: геометрия не меняется, заглушка растворяется за 150.
        Готовность - класс .is-ready на .skel-swap; при "уменьшить движение" смена мгновенная, а полоса стоит (свод 2.6). */
-    .skel { display: block; background: var(--fill); border-radius: var(--radius-s); animation: ed-skel-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+    .skel { display: block; background: var(--skeleton); border-radius: var(--radius-s); animation: ed-skel-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
     @keyframes ed-skel-pulse { 50% { opacity: .5; } }
     .skel-swap.is-ready .skel { animation: none; }
     .skel-swap { display: grid; }
@@ -357,7 +355,6 @@
       text-align: start; white-space: nowrap;          /* T6: одна запись - одна строка */
       border-bottom: 1px solid var(--line);
       background: var(--body);
-      transition: background-color var(--d-hover) var(--ease);   /* T4: подсветка за 150 */
     }
     th:first-child, td:first-child { padding-inline-start: 16px; }     /* T3: у первой 16 */
     th:last-child, td:last-child { padding-inline-end: 16px; }      /* T3: у последней 16 */
@@ -388,11 +385,11 @@
     th.r .sort { position: relative; }
     th.r .sort svg { position: absolute; inset-inline-start: 100%; margin-inline-start: 4px; }     /* T11: стрелка после подписи; подпись держит правый край чисел */
 
-    tr.grp > td { background: var(--fill); font-weight: 600; color: var(--ink); }
+    tr.grp > td { background: var(--fill); font-weight: var(--font-weight-emphasis); color: var(--ink); }
     @media (hover: hover) { tbody tr:not(.grp):hover > td { background: var(--fill-hover); } }   /* T4: на всю ширину рамки */
     @media (hover: hover) { tbody tr.empty:hover > td { background-color: var(--body); } }
     tr.grp > th {                                               /* T9: группа - строка на fill, 13/600 ink */
-      background: var(--fill); font: 600 13px/20px var(--sans); color: var(--ink); height: var(--row);
+      background: var(--fill); font: var(--font-weight-emphasis) 13px/20px var(--sans); color: var(--ink); height: var(--row);
       position: static;
     }
     tr.grp > th .in { position: sticky; inset-inline-start: 16px; display: inline-flex; gap: 8px; }
@@ -418,7 +415,7 @@
 
     /* M9: immediate hover, animated return. */
     @media (hover: hover) {
-      :is(.lrow, .disc-head, .sort):hover, tbody tr:hover > td { transition-duration: 0s; }
+      .sort:hover { transition-duration: 0s; }
     }
 
     @media (max-width: 1023px) {
@@ -495,6 +492,9 @@
     overscroll-behavior-inline: contain;
   }
   :where(.ed-scroll[data-ed-gutter="both-edges"]) { scrollbar-gutter: stable both-edges; }
+  /* Screen-reader text is absolutely positioned: it scrolls and clips with the window only when the window contains it.
+     Without this its last word widens the page. */
+  :where(.ed-scroll) { position: relative; }
 
   /* Keep the focus outline and the focused content visible through the scroll edge. */
   .ed-scroll[data-ed-inline-mask]:not(:focus-visible, :has(:focus-visible)) {
@@ -567,6 +567,7 @@
   [data-ed-rail-drag] > .ed-scroll-rail { opacity: 1; }
   @media (hover: hover) {
     [data-ed-rail]:hover > .ed-scroll-rail { opacity: 1; }
+    [data-ed-rail]:hover > .ed-scroll-rail > .ed-scroll-rail-thumb { pointer-events: auto; }
   }
   .ed-scroll-rail-thumb {
     box-sizing: border-box;
@@ -577,7 +578,8 @@
     border-radius: 999px;
     background: var(--scroll-thumb) padding-box;
     transform: translateX(var(--ed-rail-thumb-offset, 0px));
-    pointer-events: auto;
+    /* For the mouse only: a finger scrolls the window itself, and a rail it does not see must not stop it. */
+    pointer-events: none;
     touch-action: none;
   }
   @media (hover: hover) {
@@ -602,7 +604,7 @@
   .ed-scroll[data-scroll-appearance="inset"] {
     border: var(--hairline) solid var(--line);
     border-radius: var(--radius);
-    background: var(--surface-inset);
+    background: var(--surface-inset, var(--fill));
   }
   .ed-scroll[data-scroll-appearance="ruled"] { border-block: var(--hairline) solid var(--line); }
 
@@ -637,6 +639,10 @@
     select.ed-select:enabled:hover {
       border-color: var(--ink-secondary);
     }
+  }
+
+  select.ed-select[aria-invalid="true"]:enabled {
+    border-color: var(--destructive, var(--live-ink));
   }
 
   @media (pointer: coarse) {
@@ -777,7 +783,6 @@
         white-space: normal;
         overflow-wrap: anywhere;
         font: var(--text-copy-13--font-weight) var(--text-copy-13)/var(--menu-row) var(--font-sans);
-        transition: background-color var(--t-base) var(--ease-out);
       }
 
       select.ed-select option::checkmark {
@@ -872,17 +877,17 @@
     }
   }
 
-  select.ed-select[data-select-size="compact"] { min-block-size: var(--native-select-h-compact); }
-  select.ed-select[data-select-size="small"] { min-block-size: var(--native-select-h-small); }
-  select.ed-select[data-select-size="phone"] { min-block-size: var(--native-select-h-phone); }
+  select.ed-select[data-select-size="compact"] { min-block-size: var(--control-h-xs, 1.75rem); }
+  select.ed-select[data-select-size="small"] { min-block-size: var(--control-h-sm, 2rem); }
+  select.ed-select[data-select-size="phone"] { min-block-size: var(--control-h-lg, 2.75rem); }
   @media (width < 48rem) {
     select.ed-select:is([data-select-size="compact"], [data-select-size="small"]) {
-      min-block-size: var(--native-select-h-phone);
+      min-block-size: var(--control-h-lg, 2.75rem);
     }
   }
   @media (pointer: coarse) {
     select.ed-select[data-select-size] {
-      min-block-size: 2.75rem;
+      min-block-size: var(--control-h-touch, 2.75rem);
       font-size: 1rem;
     }
   }
@@ -2491,16 +2496,13 @@
   @keyframes ed-surface-in { from { opacity: 0; transform: translateY(var(--sp-1)); } }
   @keyframes ed-surface-out { to { opacity: 0; transform: translateY(var(--sp-1)); } }
 
-  /* Keep the word visible. The mark conveys state by shape as well as color. */
-  .ed-badge,
-  .ed-status {
+  /* The named status and its mark are in shadcn/ui/status-label.css: the part brings them to a site by itself. */
+  .ed-badge {
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
     white-space: nowrap;
     color: var(--ink-secondary);
-  }
-  .ed-badge {
     box-sizing: border-box;
     min-block-size: var(--badge-height);
     padding-inline: var(--sp-2);
@@ -2515,34 +2517,6 @@
     background: transparent;
     line-height: calc(var(--badge-height) - 2 * var(--hairline));
   }
-  .ed-status-mark {
-    /* Sized outside a flex row too (a mark before a number in plain text). */
-    display: inline-block;
-    vertical-align: middle;
-    box-sizing: border-box;
-    inline-size: var(--status-size);
-    block-size: var(--status-size);
-    flex: none;
-    border: var(--status-ring) solid currentColor;
-    border-radius: 50%;
-  }
-  .ed-status-mark[data-tone="ok"] { color: var(--ink); background: currentColor; }
-  .ed-status-mark[data-tone="warning"] {
-    color: var(--warning);
-    border-width: var(--status-warning-ring);
-    background: radial-gradient(circle, currentColor calc(var(--status-centre-ratio) * 100%), transparent 0);
-  }
-  .ed-status-mark[data-tone="error"] {
-    color: var(--live-ink);
-    background: currentColor;
-    /* The inline StatusFigure size: at 8 px the exclamation mark does not read. */
-    inline-size: var(--empty-figure-inline-size);
-    block-size: var(--empty-figure-inline-size);
-    border: 0;
-    border-radius: 0;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 0 12 11.5H0ZM5.25 4h1.5v4h-1.5Zm0 5h1.5v1.4h-1.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
-  .ed-status-mark[data-tone="info"] { color: var(--data-ink); border-radius: 0; }
   .ed-dot-track {
     display: inline-flex;
     align-items: center;
@@ -2584,10 +2558,8 @@
     background: var(--ink);
   }
   @media (forced-colors: active) {
-    .ed-status-mark,
     .ed-meter,
     .ed-dot-track { forced-color-adjust: none; color: CanvasText; }
-    .ed-status-mark[data-tone] { color: CanvasText; }
     .ed-meter { background: GrayText; }
     .ed-meter-mark { background: Highlight; }
     .ed-dot-track > span { border-color: GrayText; }
@@ -2614,4 +2586,75 @@
   }
   .ed-notice[data-tone="warning"] { color: var(--warning-ink); }
   .ed-notice[data-tone="error"] { color: var(--live-ink); }
+
+  /* Keep the word visible. The mark conveys state by shape as well as color. */
+  .ed-status {
+    display: inline-flex;
+    /* The word gives the line, so the status stands on the line of the cells beside it; the mark is centred on it. */
+    align-items: baseline;
+    gap: var(--sp-1);
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+  .ed-status-mark {
+    /* Sized outside a flex row too (a mark before a number in plain text). */
+    display: inline-block;
+    vertical-align: middle;
+    box-sizing: border-box;
+    inline-size: var(--status-size, 8px);
+    block-size: var(--status-size, 8px);
+    flex: none;
+    align-self: center;
+    border: var(--status-ring, 1.2px) solid currentColor;
+    border-radius: 50%;
+  }
+  .ed-status-mark[data-tone="ok"] { color: var(--ink); background: currentColor; }
+  .ed-status-mark[data-tone="warning"] {
+    color: var(--warning);
+    border-width: var(--status-warning-ring);
+    background: radial-gradient(circle, currentColor calc(var(--status-centre-ratio) * 100%), transparent 0);
+  }
+  .ed-status-mark[data-tone="error"] {
+    color: var(--live-ink);
+    background: currentColor;
+    /* The inline StatusFigure size: at 8 px the exclamation mark does not read. */
+    inline-size: var(--empty-figure-inline-size, 10px);
+    block-size: var(--empty-figure-inline-size, 10px);
+    border: 0;
+    border-radius: 0;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 0 12 11.5H0ZM5.25 4h1.5v4h-1.5Zm0 5h1.5v1.4h-1.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .ed-status-mark[data-tone="info"] { color: var(--data-ink); border-radius: 0; }
+  .ed-status-label { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ed-status-label[data-tone="error"] { color: var(--live-ink); }
+  .ed-status-label[data-tone="warning"] { color: var(--warning-ink); }
+
+  .ed-evidence-mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--ed-evidence-ink, var(--ink));
+  }
+  .ed-evidence-mark > svg {
+    inline-size: var(--ed-evidence-icon, var(--icon-inline));
+    block-size: var(--ed-evidence-icon, var(--icon-inline));
+    stroke-width: var(--ed-evidence-stroke, 2);
+  }
+  .ed-evidence-mark[title] { cursor: help; }
+
+  .ed-status-glyph {
+    inline-size: var(--ed-status-glyph-size, var(--icon-inline));
+    block-size: var(--ed-status-glyph-size, var(--icon-inline));
+  }
+  /* The pending figure of an empty state (the kit empty state's mark slot): the big quiet ring above the lines. */
+  [data-slot="empty-mark"] > .ed-status-mark[data-tone="pending"] {
+    inline-size: var(--sp-8);
+    block-size: var(--sp-8);
+    color: var(--ink-muted);
+    margin-block-end: var(--sp-1);
+  }
+  @media (forced-colors: active) {
+    .ed-status-mark { forced-color-adjust: none; }
+    .ed-status-mark, .ed-status-mark[data-tone] { color: CanvasText; }
+  }
 }

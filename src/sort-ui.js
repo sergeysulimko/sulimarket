@@ -1,6 +1,7 @@
 // Shared by the marketplace UI, its extension bridge, and the Chrome popup.
 const SCROLL_PRESETS = [3, 5, 10];
 const MAX_SCROLL_SECONDS = 180;
+const ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13L15 9Z" fill="currentColor"/></svg>';
 const GOODS = ['товар', 'товара', 'товаров'];
 const REVIEWS = ['отзыв', 'отзыва', 'отзывов'];
 const RATINGS = ['оценка', 'оценки', 'оценок'];
@@ -40,14 +41,8 @@ function rememberDuration(store, seconds, custom) {
     store.set('duration', { seconds, custom, customSeconds });
 }
 
-function markDuration(presets, input, { seconds, custom }) {
-    for (const button of presets) {
-        button.setAttribute('aria-pressed', String(!custom && Number(button.dataset.seconds) === seconds));
-    }
-    input.toggleAttribute('data-ssm-selected', Boolean(custom && seconds));
-}
-
-function wireCustomTime(input, button, error, submit) {
+function wireDuration(presets, input, button, error, submit) {
+    let renderedCustom;
     function validate(required) {
         const invalid = input.validity.badInput || ((required || input.value !== '') && !validSeconds(input.valueAsNumber));
         input.setAttribute('aria-invalid', String(invalid));
@@ -56,7 +51,7 @@ function wireCustomTime(input, button, error, submit) {
         return !invalid;
     }
     const run = () => {
-        if (validate(true)) submit(input.valueAsNumber);
+        if (validate(true)) submit(input.valueAsNumber, true);
         else input.focus();
     };
     input.addEventListener('blur', () => validate(false));
@@ -70,6 +65,23 @@ function wireCustomTime(input, button, error, submit) {
         run();
     });
     button.addEventListener('click', run);
+    for (const preset of presets) {
+        preset.addEventListener('click', () => submit(Number(preset.dataset.seconds), false));
+    }
+
+    return ({ seconds, custom, customSeconds }) => {
+        const savedCustom = customSeconds || '';
+        // A poll can acknowledge a different choice while the user is still editing.
+        if (renderedCustom !== savedCustom && input.getRootNode().activeElement !== input) {
+            input.value = savedCustom;
+            renderedCustom = savedCustom;
+            if (!error.hidden) validate(false);
+        }
+        for (const preset of presets) {
+            preset.setAttribute('aria-pressed', String(!custom && Number(preset.dataset.seconds) === seconds));
+        }
+        input.toggleAttribute('data-ssm-selected', Boolean(custom && seconds));
+    };
 }
 
 function listingCopy({ site, count, sorted, fresh = 0, top, progress }) {

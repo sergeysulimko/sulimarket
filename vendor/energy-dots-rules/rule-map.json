@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "package": "@energy-dots/rules",
-  "version": "2.17.0",
+  "version": "2.23.0",
   "implements": {
-    "RULES.md": "2026-12-17",
-    "INTERFACE-TEXT.md": "2026-12-15",
-    "VOICE-AND-FORM.md": "2026-12-15",
-    "MULTILINGUAL.md": "2026-12-10"
+    "RULES.md": "2026-12-28",
+    "INTERFACE-TEXT.md": "2026-12-22",
+    "VOICE-AND-FORM.md": "2026-12-23",
+    "MULTILINGUAL.md": "2026-12-22"
   },
   "sources": {
     "RULES.md": "teams/design/RULES.md",
@@ -197,6 +197,10 @@
     ],
     "energy-dots/icon-size": [
       "RULES.md 10.4"
+    ],
+    "energy-dots/font-face": [
+      "RULES.md 9.4",
+      "RULES.md 9.5"
     ],
     "energy-dots/scroll-window": [
       "RULES.md 3.7"

@@ -2,7 +2,7 @@ import valueParser from 'postcss-value-parser';
 
 export const viewportMessage = '10.18: use svh, dvh or lvh for viewport height.';
 export const opacityMessage = '1.19: use a semantic color for the state or opacity 0 or 1 for visibility.';
-export const strokeMessage = '5.9: use --icon-stroke, --chart-stroke or the product icon adapter.';
+export const strokeMessage = '5.9: use --hairline, --icon-stroke, --chart-stroke or the product icon adapter.';
 
 export function hasViewportHeight(value) {
   let found = false;

@@ -98,3 +98,35 @@ test('the rating ask is saved as shown once the popup reports it, and the counte
     assert.equal(state.rateAsked, true);
 });
 
+
+test('the popup applies a saved custom interval after editing ends', () => {
+    const popup = readFileSync(new URL('../src/popup.js', import.meta.url), 'utf8');
+    const elements = new Map();
+    function element(selector) {
+        if (!elements.has(selector)) {
+            elements.set(selector, {
+                value: '', hidden: true, addEventListener() {}, setAttribute() {}, toggleAttribute() {},
+                getRootNode: () => document, dataset: {}
+            });
+        }
+        return elements.get(selector);
+    }
+    const document = { activeElement: null, querySelector: element, querySelectorAll: () => [] };
+    const scope = vm.createContext({ document, chrome: {
+        runtime: { getManifest: () => ({ version: '0' }) },
+        tabs: { query: () => new Promise(() => {}) }
+    } });
+    vm.runInContext(`${shared}\n${popup}`, scope);
+    const draw = seconds => vm.runInContext(`render({ site: 'ozon', count: 10,
+        duration: { seconds: ${seconds}, custom: true, customSeconds: ${seconds} } })`, scope);
+    const input = element('#seconds');
+    draw(7);
+    assert.equal(input.value, 7);
+    document.activeElement = input;
+    input.value = '11';
+    draw(12);
+    assert.equal(input.value, '11');
+    document.activeElement = null;
+    draw(12);
+    assert.equal(input.value, 12);
+});

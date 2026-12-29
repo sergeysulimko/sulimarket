@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import postcss from 'postcss';
 import parser from '@typescript-eslint/parser';
 import tailwindcss from 'eslint-plugin-better-tailwindcss';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -149,9 +153,17 @@ const tokenSelectors = [
   { selector: `${inlineStyle}${styleKey(lineKey)} > ${lengthLiteral}`, message: lineMessage },
   { selector: `${inlineStyle}${styleKey('/^(?:box|text)Shadow$/')} > Literal[value=/\\d/]`, message: shadowMessage },
   { selector: `${inlineStyle}${styleKey('"zIndex"')} > Literal:matches([raw=/^[1-9]/], [value=/^[1-9]/])`, message: layerMessage },
-  // Icon libraries take a numeric size prop; the size comes from the language.
-  { selector: 'JSXAttribute[name.name="size"] > JSXExpressionContainer > Literal[raw=/^[1-9]/]', message: iconMessage },
 ];
+
+// Icon libraries take a numeric size prop; the size comes from the language. A product's own drawing (a dot figure,
+// a score ring, a brand mark) also calls its scale `size`: the product names those components in `figureComponents`.
+function iconSizeSelector(figureComponents) {
+  const figures = figureComponents.length ? `:not([name.name=/^(?:${figureComponents.join('|')})$/])` : '';
+  return {
+    selector: `JSXOpeningElement${figures} > JSXAttribute[name.name="size"] > JSXExpressionContainer > Literal[raw=/^[1-9]/]`,
+    message: iconMessage,
+  };
+}
 
 const numberSelectors = [
   {
@@ -318,13 +330,17 @@ function motionListeners(context) {
   };
 }
 
-const strokeToken = /^var\(\s*--(?:icon|chart)-stroke\s*\)$/;
+const strokeToken = /^var\(\s*--(?:hairline|(?:icon|chart)-stroke)\s*\)$/;
+// From 3 up a stroke on an SVG shape is the drawing itself (a ring, a halo, a hit area), in units of its own viewBox.
+const svgShape = /^(?:path|circle|ellipse|line|polyline|polygon|rect|text)$/;
+const drawnStroke = 3;
 const strokeRule = {
   meta: { schema: [], messages: { useStroke: `Energy + dots ${strokeMessage}` } },
   create(context) {
     return {
       'JSXAttribute[name.name="strokeWidth"]'(node) {
         const value = literalValue(node.value?.type === 'JSXExpressionContainer' ? node.value.expression : node.value);
+        if (svgShape.test(node.parent.name.name) && Number(value) >= drawnStroke) return;
         if (typeof value === 'number' || typeof value === 'string' && !strokeToken.test(value.trim())) {
           context.report({ node, messageId: 'useStroke' });
         }
@@ -372,42 +388,246 @@ const buttonHover = {
   },
 };
 
-// 3.7: an element's class text makes a scroll window outside the language window. All the string pieces of one
-// className count together (cn(), conditions, templates): the window class or the gutter anywhere in them passes.
-const scrollClass = String.raw`^(?:${variant}:)*!?overflow(?:-([xy]))?-(?:auto|scroll)$`;
-// Utilities that hide the bar: the two Tailwind plugins' own names; a product adds its own `@utility` names.
-const hiddenBarUtilities = ['scrollbar-hide', 'scrollbar-none'];
+// 3.7: a guard must apply whenever its scroll utility applies, including responsive and JSX conditions.
+const scrollClass = /^overflow(?:-([xy]))?-(?:auto|scroll)$/;
+const scrollToken = new RegExp(String.raw`^((?:${variant}:)*)!?(.+?)!?$`);
+const scrollVariant = new RegExp(String.raw`${variant}:`, 'g');
+const stableGutter = /^(?:scrollbar-gutter-(?:stable|both)|\[scrollbar-gutter:stable(?:_both-edges)?\])$/;
+const automaticGutter = /^(?:scrollbar-gutter-auto|\[scrollbar-gutter:auto\])$/;
+const hiddenBarUtilities = ['scrollbar-hide', 'scrollbar-none', '[scrollbar-width:none]'];
+const length = /^(\d+(?:\.\d+)?)(px|rem|em)$/;
+const elementState = /^(?:hover|focus|focus-visible|focus-within|active|disabled|enabled|checked|open|dark|motion-safe|motion-reduce|contrast-more|contrast-less|print|portrait|landscape|rtl|ltr|(?:aria|data)-[\w-]+)$/;
+
+const breakpointCache = new Map();
+function scrollBreakpoints(tailwind, cwd) {
+  if (!tailwind?.entryPoint) return new Map();
+  const entry = resolve(tailwind.cwd ?? cwd, tailwind.entryPoint);
+  const cached = breakpointCache.get(entry);
+  if (cached) return cached;
+  const points = new Map();
+  const reading = new Set();
+  const explicit = new Set();
+  let reset = false;
+  const visit = file => {
+    if (reading.has(file)) return;
+    let css;
+    try {
+      css = postcss.parse(readFileSync(file, 'utf8'), { from: file });
+    } catch {
+      return;
+    }
+    reading.add(file);
+    const readRule = node => {
+      if (node.type !== 'atrule') return;
+      if (node.name === 'layer' && node.nodes) node.each(readRule);
+      if (node.name === 'import') {
+        // Read only unconditional theme assets. Conditional or unresolved imports cannot prove a width.
+        const imported = node.params.match(/^["']([^"']+)["'](?:\s+(?:layer|theme)(?:\([^()]*\))?)*$/)?.[1];
+        if (!imported) return;
+        try {
+          const request = imported === 'tailwindcss' ? 'tailwindcss/index.css' : imported;
+          visit(createRequire(file).resolve(request));
+        } catch {
+          // A missing stylesheet leaves its widths unknown.
+        }
+      }
+      if (node.name === 'theme') {
+        node.walkDecls(/^--breakpoint-/, decl => {
+          const key = decl.prop.slice('--breakpoint-'.length);
+          const fallback = node.params.split(/\s+/).includes('default');
+          if (fallback && (reset || explicit.has(key))) return;
+          if (key === '*' && decl.value === 'initial') {
+            if (!fallback) reset = true;
+            points.clear();
+          } else {
+            if (!fallback) explicit.add(key);
+            if (length.test(decl.value)) points.set(key, decl.value);
+            else points.delete(key);
+          }
+        });
+      }
+    };
+    css.each(readRule);
+    reading.delete(file);
+  };
+  visit(entry);
+  breakpointCache.set(entry, points);
+  return points;
+}
+
+function scrollScope(token, breakpoints) {
+  const parts = token.match(scrollToken);
+  if (!parts) return null;
+  let min = 0;
+  let max = Infinity;
+  let unit;
+  const qualifiers = [];
+  for (const [part] of parts[1].matchAll(scrollVariant)) {
+    const condition = part.slice(0, -1);
+    const bound = condition.match(/^(min|max)-\[([^\]]+)\]$/);
+    const below = condition.startsWith('max-');
+    const point = (bound?.[2] ?? breakpoints.get(below ? condition.slice(4) : condition))?.match(length);
+    if (!point) {
+      qualifiers.push(condition);
+      continue;
+    }
+    const [, value, nextUnit] = point;
+    // Comparing unlike media units requires environment facts the checker does not have.
+    if (unit && unit !== nextUnit) return { name: parts[2], min: 0, max: Infinity, unit: null, qualifiers: [parts[1]] };
+    unit = nextUnit;
+    if (below) max = Math.min(max, Number(value));
+    else min = Math.max(min, Number(value));
+  }
+  return { name: parts[2], min, max, unit, qualifiers };
+}
+
+function scrollPieces(node, source, conditions, pieces) {
+  if (!node || typeof node.type !== 'string') return;
+  const text = node.type === 'Literal' ? node.value : node.type === 'TemplateElement' ? node.value.cooked : null;
+  if (typeof text === 'string') {
+    for (const name of text.split(/\s+/).filter(Boolean)) pieces.push({ name, conditions });
+    return;
+  }
+  const branch = (test, value, child) => {
+    if (test.type === 'UnaryExpression' && test.operator === '!') {
+      branch(test.argument, !value, child);
+      return;
+    }
+    if (test.type === 'Literal') {
+      if (Boolean(test.value) === value) scrollPieces(child, source, conditions, pieces);
+      return;
+    }
+    const key = source.getText(test);
+    if (!conditions.has(key) || conditions.get(key) === value) {
+      scrollPieces(child, source, new Map([...conditions, [key, value]]), pieces);
+    }
+  };
+  if (node.type === 'ConditionalExpression') {
+    branch(node.test, true, node.consequent);
+    branch(node.test, false, node.alternate);
+    return;
+  }
+  if (node.type === 'LogicalExpression' && node.operator === '&&') {
+    branch(node.left, true, node.right);
+    return;
+  }
+  if (node.type === 'LogicalExpression') {
+    // The left side need not be a boolean: keep the two possible class values separate.
+    const key = source.getText(node.left);
+    if (node.operator === '||') {
+      branch(node.left, true, node.left);
+      branch(node.left, false, node.right);
+      return;
+    }
+    scrollPieces(node.left, source, new Map([...conditions, [key + ' != null', true]]), pieces);
+    scrollPieces(node.right, source, new Map([...conditions, [key + ' != null', false]]), pieces);
+    return;
+  }
+  if (node.type === 'Property' && (node.key.type === 'Identifier' || node.key.type === 'Literal')) {
+    const key = node.key.name ?? node.key.value;
+    branch(node.value, true, { type: 'Literal', value: key });
+    return;
+  }
+  for (const [key, child] of Object.entries(node)) {
+    if (key === 'parent' || key === 'loc' || key === 'range') continue;
+    if (Array.isArray(child)) child.forEach(value => scrollPieces(value, source, conditions, pieces));
+    else scrollPieces(child, source, conditions, pieces);
+  }
+}
+
+function coversQualifiers(target, guard) {
+  if (target.qualifiers.join(':') === guard.qualifiers.join(':')) return true;
+  return guard.qualifiers.length === 0 && target.qualifiers.every(state => elementState.test(state));
+}
+
+function coversWidth(target, guards) {
+  const intervals = guards.filter(guard => !target.unit || !guard.unit || guard.unit === target.unit);
+  // Distinct units without a fixed target cannot safely be joined at their boundaries.
+  const units = target.unit ? [target.unit] : [...new Set(intervals.map(guard => guard.unit).filter(Boolean))];
+  return (units.length ? units : [undefined]).some(unit => {
+    let end = target.min;
+    for (const guard of intervals.filter(item => !item.unit || item.unit === unit).sort((a,b) => a.min - b.min)) {
+      if (guard.min > end) break;
+      end = Math.max(end, guard.max);
+    }
+    return end >= target.max;
+  });
+}
+
+function guardsApply(target, guards, overrides, conditions = target.conditions) {
+  const active = piece => [...piece.conditions].every(([key, value]) => conditions.get(key) === value);
+  const possible = piece => [...piece.conditions].every(([key, value]) => !conditions.has(key) || conditions.get(key) === value);
+  const usable = guards.filter(possible);
+  const blockers = overrides.filter(possible);
+  const guarantees = usable.filter(active).filter(guard => {
+    if (guard.kind !== 'gutter' && guard.kind !== 'component-block') return true;
+    // A competing auto value is unsafe unless it definitely lies outside the scroll interval.
+    return !blockers.some(auto => (!target.unit || !auto.unit || target.unit !== auto.unit ||
+      Math.max(target.min, auto.min) < Math.min(target.max, auto.max)));
+  });
+  if (coversWidth(target, guarantees)) return true;
+  const optional = [...usable, ...blockers].flatMap(piece => [...piece.conditions.keys()]).find(key => !conditions.has(key));
+  if (optional === undefined || conditions.size - target.conditions.size >= 6) return false;
+  return [true, false].every(value => guardsApply(target, usable, blockers, new Map([...conditions, [optional, value]])));
+}
+
+// Only the delivered table-core export owns the rail. JSX names can be aliased or shadowed.
+const scrollWindowImport = /^@\/components\/vendor\/table-core\/scroll-window(?:\.tsx)?$/;
+
+function deliveredScrollAxis(opening, sourceCode) {
+  const name = opening.name;
+  const namespace = name.type === 'JSXMemberExpression';
+  if (namespace && (name.object.type !== 'JSXIdentifier' || name.property.name !== 'ScrollWindow')) return null;
+  if (!namespace && name.type !== 'JSXIdentifier') return null;
+  const local = namespace ? name.object.name : name.name;
+  let binding;
+  for (let scope = sourceCode.getScope(opening); scope && !binding; scope = scope.upper) binding = scope.set.get(local);
+  const [definition] = binding?.defs ?? [];
+  if (definition?.type !== 'ImportBinding' || definition.parent.importKind === 'type' || definition.node.importKind === 'type' ||
+      !scrollWindowImport.test(definition.parent.source.value)) return null;
+  if (namespace ? definition.node.type !== 'ImportNamespaceSpecifier' :
+      definition.node.type !== 'ImportSpecifier' || (definition.node.imported.name ?? definition.node.imported.value) !== 'ScrollWindow') return null;
+  if (opening.attributes.some(attr => attr.type === 'JSXSpreadAttribute' ||
+      attr.name?.name === 'data-ed-scroll' || attr.name?.name === 'style')) return null;
+  const axis = opening.attributes.find(attr => attr.name?.name === 'axis');
+  if (!axis) return 'block';
+  const raw = axis.value?.type === 'JSXExpressionContainer' ? axis.value.expression : axis.value;
+  return raw?.type === 'Literal' ? raw.value : null;
+}
+
 const scrollWindow = {
   meta: { schema: [{ type: 'object', properties: { windows: stringList, hiddenBars: stringList }, additionalProperties: false }] },
   create(context) {
     const { windows: own = [], hiddenBars = [] } = context.options[0] ?? {};
-    const windows = new Set([...scrollWindowClasses, ...own]);
-    const hidden = new Set([...hiddenBarUtilities, ...hiddenBars]);
-    const scroll = new RegExp(scrollClass);
+    const windows = new Set([...scrollWindowClasses, ...own, ...hiddenBarUtilities, ...hiddenBars]);
+    const breakpoints = scrollBreakpoints(context.settings['better-tailwindcss'], context.cwd);
     return {
       'JSXAttribute[name.name=/^(?:className|class)$/]'(attribute) {
-        const pieces = [];
-        const collect = node => {
-          if (!node || typeof node !== 'object') return;
-          if (node.type === 'Literal' && typeof node.value === 'string') pieces.push(node.value);
-          else if (node.type === 'TemplateElement') pieces.push(node.value.cooked ?? '');
-          for (const [key, child] of Object.entries(node)) {
-            if (key === 'parent' || key === 'loc' || key === 'range') continue;
-            if (Array.isArray(child)) child.forEach(collect);
-            else if (child && typeof child.type === 'string') collect(child);
-          }
-        };
-        collect(attribute.value);
-        const classes = pieces.join(' ').split(/\s+/).filter(Boolean);
-        const bare = classes.map(name => name.replace(/^(?:[\w-]+:)*!?/, '').replace(/!$/, ''));
-        if (bare.some(name => windows.has(name) || hidden.has(name) || name === '[scrollbar-width:none]')) return;
-        const found = classes.map(name => [name, name.match(scroll)]).filter(([, match]) => match);
-        if (!found.length) return;
-        const sideways = found.find(([, match]) => match[1] !== 'y');
-        const gutter = classes.some(name => /\[scrollbar-gutter:stable[^\]]*\]!?$/.test(name));
-        if (!sideways && gutter) return;
-        const [name] = sideways ?? found[0];
-        context.report({ node: attribute, message: `Energy + dots ${sideways ? scrollInlineMessage : scrollBlockMessage} Found "${name}".` });
+        const raw = [];
+        scrollPieces(attribute.value, context.sourceCode, new Map(), raw);
+        const pieces = raw.flatMap(({ name, conditions }) => {
+          const scope = scrollScope(name, breakpoints);
+          if (!scope || scope.min >= scope.max) return [];
+          return [{ ...scope, token: name, conditions, kind: windows.has(scope.name) ? 'window' :
+            stableGutter.test(scope.name) ? 'gutter' : automaticGutter.test(scope.name) ? 'auto' : null }];
+        });
+        const deliveredAxis = deliveredScrollAxis(attribute.parent, context.sourceCode);
+        for (const piece of pieces) {
+          const axis = piece.name.match(scrollClass);
+          if (!axis) continue;
+          const vertical = axis[1] === 'y';
+          const guards = pieces.filter(guard => (guard.kind === 'window' || vertical && guard.kind === 'gutter') &&
+            coversQualifiers(piece, guard));
+          const delivered = deliveredAxis === 'both' || (vertical ? deliveredAxis === 'block' :
+            axis[1] === 'x' && deliveredAxis === 'inline');
+          if (delivered) guards.push({
+            min: 0, max: Infinity, qualifiers: [], conditions: new Map(), kind: vertical ? 'component-block' : 'window',
+          });
+          const overrides = pieces.filter(auto => auto.kind === 'auto');
+          if (guardsApply(piece, guards, overrides)) continue;
+          context.report({ node: attribute, message: `Energy + dots ${vertical ? scrollBlockMessage : scrollInlineMessage} Found "${piece.token}".` });
+          break;
+        }
       },
     };
   },
@@ -441,6 +661,16 @@ const a11yRuleNames = [
   'html-has-lang', 'iframe-has-title', 'img-redundant-alt', 'no-access-key', 'tabindex-no-positive',
 ];
 const a11yRules = Object.fromEntries(a11yRuleNames.map(name => [`jsx-a11y/${name}`, 'error']));
+
+/**
+ * For the product's own ESLint run: it meets the disable comments written for this package, so it has to know the rule
+ * names, and `--fix` must not delete the comments as unused. No rule is switched on here.
+ */
+export const exceptionComments = {
+  name: 'energy-dots/exception-comments',
+  plugins: { 'energy-dots': plugin, 'better-tailwindcss': tailwindcss },
+  linterOptions: { reportUnusedDisableDirectives: 'off' },
+};
 
 export const sharedEslintRules = new Set([
   'no-restricted-syntax', 'no-restricted-imports', 'better-tailwindcss/enforce-logical-properties',
@@ -495,12 +725,13 @@ const doorPath = ({ from, importNames, use }, canon = '5.17') => ({
 export function eslintRules({
   tabs, doors = [], select = {}, button, headingComponents = [], motionComponents = [], motionPresetNames = [],
   formatFiles = [], tailwind, tailwindColorNames = [], tailwindScale = false, tailwindSpacingSteps = spacingSteps,
-  tailwindTypeNames = [], strokeAdapters = [], logical = false, a11y = false, interaction, scrollWindows = [], scrollbarHidden = [],
+  tailwindTypeNames = [], strokeAdapters = [], figureComponents = [], logical = false, a11y = false, interaction, scrollWindows = [], scrollbarHidden = [],
 } = {}) {
   const componentSelectors = tabs ? [{
     selector: 'JSXAttribute[name.name="role"] > Literal[value=/^(tab|tablist|tabpanel)$/]',
     message: `Energy + dots 8.5: use ${tabs.component}.`,
   }] : [];
+  const partSelectors = [...tokenSelectors, iconSizeSelector(figureComponents)];
   const doorPaths = doors.map(door => doorPath(door));
   const spaceClasses = [arbitrarySpace, ...(tailwindScale ? [spacingScaleClass(tailwindSpacingSteps)] : [])];
   const sizeClasses = [arbitrarySize, ...(tailwindScale ? [typeScaleClass(tailwindTypeNames)] : [])];
@@ -512,7 +743,7 @@ export function eslintRules({
     },
     {
       files: jsxFiles,
-      rules: { 'no-restricted-syntax': ['error', ...tokenSelectors] },
+      rules: { 'no-restricted-syntax': ['error', ...partSelectors] },
     },
     {
       files: tailwind ? sourceFiles : jsxFiles,
@@ -539,6 +770,7 @@ export function eslintRules({
     {
       files: jsxFiles,
       plugins: { 'energy-dots': plugin },
+      ...(tailwind && { settings: { 'better-tailwindcss': tailwind } }),
       rules: { 'energy-dots/scroll-window': ['error', { windows: scrollWindows, hiddenBars: scrollbarHidden }] },
     },
     {
@@ -563,7 +795,7 @@ export function eslintRules({
     {
       files: jsxFiles,
       ignores: formatFiles,
-      rules: { 'no-restricted-syntax': ['error', ...tokenSelectors, ...numberSelectors] },
+      rules: { 'no-restricted-syntax': ['error', ...partSelectors, ...numberSelectors] },
     },
   ];
   if (doorPaths.length) config.push({ files: sourceFiles, rules: { 'no-restricted-imports': importPaths(doorPaths) } });
@@ -571,7 +803,7 @@ export function eslintRules({
     config.push({
       files: jsxFiles,
       ignores: [...(tabs.adapters ?? []), ...formatFiles],
-      rules: { 'no-restricted-syntax': ['error', ...tokenSelectors, ...numberSelectors, ...componentSelectors] },
+      rules: { 'no-restricted-syntax': ['error', ...partSelectors, ...numberSelectors, ...componentSelectors] },
     }, {
       files: sourceFiles,
       ignores: tabs.adapters,

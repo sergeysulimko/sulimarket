@@ -1454,7 +1454,6 @@ document.documentElement.appendChild(themeStyle);
 // ------------------------------------------------------------------ UI
 const ICON_SORT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 12h8M4 18h5"/><path d="M18 5v14M15 16l3 3 3-3"/></svg>';
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13L15 9Z" fill="currentColor"/></svg>';
 const ICON_UNDO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>';
 const DEFAULT_OFFSET = { right: 24, bottom: 68 };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1672,18 +1671,15 @@ function createUi() {
     sort.addEventListener('click', () => actions.sort());
     stop.addEventListener('click', () => actions.stopScroll());
     undo.addEventListener('click', () => actions.restore());
-    const presets = shadow.querySelectorAll('.preset');
-    const updateDuration = () => markDuration(presets, customInput, lastDuration(store));
+    const renderDuration = wireDuration(shadow.querySelectorAll('.preset'), customInput, play, $('.field-error'), load);
+    const updateDuration = () => renderDuration(lastDuration(store));
     function load(seconds, custom) {
         if (busy) return;
         rememberDuration(store, seconds, custom);
         updateDuration();
         actions.scrollAndSort(seconds);
     }
-    presets.forEach(button => button.addEventListener('click', () => load(Number(button.dataset.seconds), false)));
-    customInput.value = lastDuration(store).customSeconds || '';
     updateDuration();
-    wireCustomTime(customInput, play, $('.field-error'), seconds => load(seconds, true));
     keepInput.checked = store.get('keepSorted', true);
     keepInput.addEventListener('change', () => store.set('keepSorted', keepInput.checked));
 

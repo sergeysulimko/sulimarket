@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="popup-surface">
-  <header><svg class="brand-icon" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect class="icon-back" x=".75" y=".75" width="40.5" height="40.5" rx="9"/><g fill="#C8FF00"><rect x="8" y="10" width="22" height="5" rx="2.5"/><rect x="8" y="18" width="16" height="5" rx="2.5"/><rect x="8" y="26" width="10" height="5" rx="2.5"/><path d="M30 21v11m-5-5 5 5 5-5" fill="none" stroke="#C8FF00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><h1>SuliMarket</h1><span id="site" hidden></span></header>
+  <header><svg class="brand-icon" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect class="icon-back" x=".75" y=".75" width="40.5" height="40.5" rx="9"/><g fill="var(--brand)"><rect x="8" y="10" width="22" height="5" rx="2.5"/><rect x="8" y="18" width="16" height="5" rx="2.5"/><rect x="8" y="26" width="10" height="5" rx="2.5"/><path d="M30 21v11m-5-5 5 5 5-5" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><h1>SuliMarket</h1><span id="site" hidden></span></header>
   <main>
     <p id="status" role="status">Подключаюсь к вкладке...</p>
     <section id="controls" aria-label="Сортировка" hidden>
@@ -28,7 +28,7 @@
           <button class="ed-segment-option" type="button" data-seconds="10" aria-pressed="false">10 с</button>
           <input id="seconds" type="number" min="1" max="180" step="1" aria-describedby="seconds-error" placeholder="N с" aria-label="Своё время догрузки, от 1 до 180 секунд">
         </div>
-        <ed-button id="play-host" variant="brand" size="icon" shape="round"><button id="play" type="button" aria-label="Догрузить заданное число секунд и отсортировать"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13L15 9Z" fill="currentColor"/></svg></button></ed-button>
+        <ed-button id="play-host" variant="brand" size="icon" shape="round"><button id="play" type="button" aria-label="Догрузить заданное число секунд и отсортировать"></button></ed-button>
       </div><p id="seconds-error" role="alert" hidden></p></fieldset>
       <ed-button><button id="restore" type="button">Как было</button></ed-button>
       <label class="setting ed-check"><span>Держать сортировку</span><input id="keep" class="ed-switch" type="checkbox" role="switch"></label>
